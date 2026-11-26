@@ -8,10 +8,6 @@
                 <input type="text" placeholder="Search storekeepers..." id="storekeeperSearch">
             </div>
         </div>
-        <button id="btnAddNewStorekeeper" class="btn-primary">
-            <i style="width: 18px;" data-lucide="plus"></i>
-            Add Storekeeper
-        </button>
     </div>
 
     
@@ -38,17 +34,17 @@
     <form id="frmAddNewStorekeeper">
         <div class="form-row">
             <div class="form-group">
-                <label>Full Name <span style="color: red;">*</span></label>
+                <label>Full Name</label>
                 <input type="text" id="skFullName" placeholder="Muhammad Ali" required>
             </div>
             <div class="form-group">
-                <label>Username <span style="color: red;">*</span></label>
+                <label>Username</label>
                 <input type="text" id="skUsername" placeholder="muhammadali01" required>
             </div>
         </div>
         <div class="form-row">
             <div class="form-group">
-                <label>Password <span style="color: red;">*</span></label>
+                <label>Password</label>
                 <input type="password" id="skPassword" placeholder="Strong password" required>
             </div>
             <div class="form-group">
@@ -58,12 +54,12 @@
         </div>
         <div class="form-row">
             <div class="form-group">
-                <label>Phone <span style="color: red;">*</span></label>
+                <label>Phone</label>
                 <input type="tel" id="skPhone" placeholder="03001234567" maxlength="11" required>
                 <small style="color: #64748b; font-size: 11px;">Example: 03001234567 (11 digits)</small>
             </div>
             <div class="form-group">
-                <label>NIC Number <span style="color: red;">*</span></label>
+                <label>NIC Number</label>
                 <input type="text" id="skNIC" placeholder="12345-1234567-1" maxlength="15" required>
                 <small style="color: #64748b; font-size: 11px;">Format: 12345-1234567-1</small>
             </div>
@@ -74,20 +70,20 @@
         <h5 style="margin-bottom: 12px; font-weight: 600; color: #1e293b;">Store Details</h5>
 
         <div class="form-group">
-            <label>Store Name <span style="color: red;">*</span></label>
+            <label>Store Name</label>
             <input type="text" id="skStoreName" placeholder="Ali General Store" required>
         </div>
         <div class="form-group">
-            <label>Address <span style="color: red;">*</span></label>
+            <label>Address</label>
             <textarea id="skAddress" rows="2" placeholder="Full address..." required></textarea>
         </div>
         <div class="form-row">
             <div class="form-group">
-                <label>State/Province <span style="color: red;">*</span></label>
+                <label>State/Province</label>
                 <input type="text" id="skState" placeholder="Sindh / Punjab" required>
             </div>
             <div class="form-group">
-                <label>City <span style="color: red;">*</span></label>
+                <label>City</label>
                 <input type="text" id="skCity" placeholder="Karachi / Lahore" required>
             </div>
         </div>
@@ -115,16 +111,16 @@
         </div>
         <div class="form-row">
             <div class="form-group">
-                <label>NIC Front <span style="color: red;">*</span></label>
+                <label>NIC Front</label>
                 <input type="file" id="skNICFront" accept="image/*" required>
             </div>
             <div class="form-group">
-                <label>NIC Back <span style="color: red;">*</span></label>
+                <label>NIC Back</label>
                 <input type="file" id="skNICBack" accept="image/*" required>
             </div>
         </div>
         <div class="form-group">
-            <label>Store Photos (multiple) <span style="color: red;">*</span></label>
+            <label>Store Photos (multiple)</label>
             <input type="file" id="skStorePhotos" accept="image/*" multiple required>
         </div>
     </form>

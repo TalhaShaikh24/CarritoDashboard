@@ -1028,6 +1028,18 @@ body.role-storekeeper .submenu-item:not([data-storekeeper="true"]) {
     display: none !important;
 }
 
+/* Hide Storekeeper-only menu items from non-Storekeepers */
+body:not(.role-storekeeper) [data-storekeeper-only="true"] {
+    display: none !important;
+}
+
+/* Hide Storekeeper filter dropdown immediately for Storekeepers to prevent page-load jerk */
+body.role-storekeeper #filterStorekeeper,
+body.role-storekeeper #filterStorekeeper + .custom-select-container,
+body.role-storekeeper #filterStorekeeper + .custom-select-wrapper {
+    display: none !important;
+}
+
 /* Storekeeper Store Badge */
 .storekeeper-badge-pill {
     display: inline-flex;
@@ -1041,5 +1053,27 @@ body.role-storekeeper .submenu-item:not([data-storekeeper="true"]) {
     font-weight: 600;
     border-radius: 20px;
     margin-right: 8px;
+}
+
+/* Global Required Field Asterisk */
+.required-asterisk {
+    color: #ef4444 !important;
+    font-weight: 600;
+    margin-left: 2px;
+}
+
+/* Global Disabled Form Fields */
+input:disabled,
+select:disabled,
+textarea:disabled,
+.form-control:disabled,
+.form-group input:disabled,
+.form-group select:disabled,
+.form-group textarea:disabled {
+    background-color: #f1f5f9 !important;
+    color: #64748b !important;
+    border-color: #e2e8f0 !important;
+    cursor: not-allowed !important;
+    opacity: 0.85 !important;
 }
 

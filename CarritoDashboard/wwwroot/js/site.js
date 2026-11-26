@@ -195,12 +195,12 @@ $(document).on('click', function (e) {
 // Logout handler with confirmation
 $(document).on('click', '.logout-btn, #sidebarLogoutBtn', function (e) {
     e.preventDefault();
-    if (typeof $.showConfirm === 'function') {
-        $.showConfirm({
+    if (typeof $.confirmDialog === 'function') {
+        $.confirmDialog({
             title: "Confirm Sign Out",
             message: "Are you sure you want to log out of the Carrito Operations Dashboard?",
-            confirmBtnText: "Yes, Logout",
-            confirmClass: "btn-danger",
+            confirmText: "Yes, Logout",
+            cancelText: "Cancel",
             onConfirm: () => {
                 executeLogout();
             }
@@ -223,6 +223,64 @@ function executeLogout() {
         window.location.href = '/Account/Login';
     }, 600);
 }
+
+// Global Required Field Red Asterisk Handler
+function applyRequiredAsterisks(root) {
+    const scope = root && root.querySelectorAll ? root : document;
+    const requiredFields = scope.querySelectorAll('input[required], select[required], textarea[required]');
+
+    requiredFields.forEach(field => {
+        let label = null;
+        if (field.id) {
+            label = document.querySelector(`label[for="${CSS.escape(field.id)}"]`);
+        }
+        if (!label) {
+            const group = field.closest('.form-group');
+            if (group) {
+                label = group.querySelector('label');
+            }
+        }
+        if (!label) return;
+
+        if (label.querySelector('.required-asterisk')) return;
+
+        // Normalize existing asterisk span
+        const existingSpan = Array.from(label.querySelectorAll('span')).find(s => s.textContent.trim() === '*');
+        if (existingSpan) {
+            existingSpan.className = 'required-asterisk';
+            existingSpan.removeAttribute('style');
+            return;
+        }
+
+        // Replace plain trailing "*" (black asterisk)
+        const lastNode = label.lastChild;
+        if (lastNode && lastNode.nodeType === Node.TEXT_NODE && /\*\s*$/.test(lastNode.textContent)) {
+            lastNode.textContent = lastNode.textContent.replace(/\s*\*\s*$/, '');
+        }
+
+        const span = document.createElement('span');
+        span.className = 'required-asterisk';
+        span.textContent = '*';
+        label.appendChild(document.createTextNode(' '));
+        label.appendChild(span);
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    applyRequiredAsterisks(document);
+
+    const observer = new MutationObserver(function (mutations) {
+        for (const m of mutations) {
+            for (const node of m.addedNodes) {
+                if (node.nodeType === Node.ELEMENT_NODE) {
+                    applyRequiredAsterisks(node);
+                }
+            }
+        }
+    });
+
+    observer.observe(document.body, { childList: true, subtree: true });
+});
 
 
 

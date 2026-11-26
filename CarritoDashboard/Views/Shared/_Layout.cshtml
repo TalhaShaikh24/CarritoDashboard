@@ -7,7 +7,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Carrito</title>
+    <title>@(ViewBag.PageTitle ?? ViewData["Title"]) - Carrito</title>
     
     <script>
         // Authentication Guard: Redirect to Login if no JWT token
@@ -41,6 +41,14 @@
     <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
 </head>
 <body>
+    <script>
+        try {
+            var cu = JSON.parse(localStorage.getItem('currentUser') || 'null');
+            if (cu && Number(cu.roleId) === 2) {
+                document.body.classList.add('role-storekeeper');
+            }
+        } catch (e) { }
+    </script>
     <div class="app-container">
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-header">
@@ -62,7 +70,7 @@
             @{
                 var isOperationsActive = Html.IsActive("Order") == "active" || Html.IsActive("Settlement") == "active";
                 var isInventoryActive = Html.IsActive("Inventory") == "active" || Html.IsActive("InventoryBrand") == "active" || Html.IsActive("InventoryCategory") == "active" || Html.IsActive("Supplier") == "active" || Html.IsActive("PurchaseOrder") == "active" || Html.IsActive("TaxRate") == "active" || Html.IsActive("InventoryUnit") == "active" || Html.IsActive("InventoryTransaction") == "active";
-                var isUsersActive = Html.IsActive("Admin") == "active" || Html.IsActive("Customer") == "active" || Html.IsActive("Rider") == "active" || Html.IsActive("Storekeeper") == "active";
+                var isUsersActive = Html.IsActive("Admin") == "active" || Html.IsActive("Customer") == "active" || Html.IsActive("Rider") == "active" || Html.IsActive("Storekeeper") == "active" || Html.IsActive("StoreEmployee") == "active" || Html.IsActive("StoreRider") == "active";
                 var isSupportActive = Html.IsActive("Offer") == "active" || Html.IsActive("Ticket") == "active" || Html.IsActive("Faq") == "active";
                 var isAccessActive = Html.IsActive("Role") == "active" || Html.IsActive("Permission") == "active" || Html.IsActive("ActivityLog") == "active";
             }
@@ -113,10 +121,10 @@
                 </div>
 
                 <!-- Management -->
-                <div class="nav-group @(isUsersActive ? "open" : "")">
-                    <div class="nav-item has-submenu @(isUsersActive ? "active-parent" : "")" data-submenu="users">
+                <div class="nav-group @(isUsersActive ? "open" : "")" data-storekeeper="true">
+                    <div class="nav-item has-submenu @(isUsersActive ? "active-parent" : "")" data-submenu="users" data-storekeeper="true">
                         <i class="nav-icon" data-lucide="users"></i>
-                        <span class="nav-label">Users</span>
+                        <span class="nav-label">Users & Staff</span>
                         <i class="chevron nav-icon" data-lucide="chevron-down"></i>
                     </div>
                     <div class="submenu @(isUsersActive ? "open" : "")" id="submenu-users">
@@ -124,6 +132,8 @@
                         <a class="submenu-item @Html.IsActive("Customer")" data-module="customers" href="@Url.Action("Index", "Customer")">Customers</a>
                         <a class="submenu-item @Html.IsActive("Rider")" data-module="riders" href="@Url.Action("Index", "Rider")">Riders</a>
                         <a class="submenu-item @Html.IsActive("Storekeeper")" data-module="storekeepers" href="@Url.Action("Index", "Storekeeper")">Storekeepers</a>
+                        <a class="submenu-item @Html.IsActive("StoreEmployee")" data-module="storeEmployee" data-storekeeper="true" data-storekeeper-only="true" href="@Url.Action("Index", "StoreEmployee")">Store Employees</a>
+                        <a class="submenu-item @Html.IsActive("StoreRider")" data-module="storeRider" data-storekeeper="true" data-storekeeper-only="true" href="@Url.Action("Index", "StoreRider")">Store Riders</a>
                     </div>
                 </div>
 
@@ -165,7 +175,7 @@
         <div class="main-content">
             <header class="top-header">
                 <div class="header-left">
-                    <h1 class="page-title">@ViewData["Title"]</h1>
+                    <h1 class="page-title">@(ViewBag.PageTitle ?? ViewData["Title"])</h1>
                     @if (ViewBag.PageSubtitle != null)
                     {
                         <p class="page-subtitle">@ViewBag.PageSubtitle</p>

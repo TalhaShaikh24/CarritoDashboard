@@ -134,10 +134,6 @@ $(document).ready(() => {
                 if (AuthHelper.isStorekeeper()) {
                     $cityFilter.hide().next('.custom-select-wrapper').hide();
                 }
-            },
-            onError: (err) => {
-                $('#popup-overlay').remove();
-                console.error('Failed to load cities:', err);
             }
         });
     }

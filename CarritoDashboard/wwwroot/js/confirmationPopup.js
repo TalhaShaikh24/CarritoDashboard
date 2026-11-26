@@ -1,4 +1,4 @@
-﻿
+
 (function ($) {
 
     $.confirmDialog = function (options) {
@@ -49,6 +49,19 @@
             $("#confirmOverlay").remove();
             settings.onCancel();
         });
+
+        $("#confirmOverlay").on("click", function (e) {
+            if (e.target === this) {
+                $("#confirmOverlay").remove();
+                settings.onCancel();
+            }
+        });
+    };
+
+    $.showConfirm = function (options) {
+        return $.confirmDialog($.extend({}, options, {
+            confirmText: options?.confirmText || options?.confirmBtnText || "Yes"
+        }));
     };
 
 })(jQuery);

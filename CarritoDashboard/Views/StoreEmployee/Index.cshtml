@@ -1,0 +1,43 @@
+@{
+    ViewData["Title"] = "Store Employees";
+}
+
+<div class="module" id="module-store-employees">
+    <div class="module-header" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+        <div class="search-bar" style="width: 280px; max-width: 100%;">
+            <i style="width: 20px;" data-lucide="search"></i>
+            <input type="text" placeholder="Search employees..." id="employeeSearch">
+        </div>
+
+        <div class="module-header-right" style="width: auto; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: flex-end; margin-left: auto;">
+            <select class="form-control" id="filterStorekeeper" data-search="true" style="width: 180px; min-width: 160px; flex-shrink: 0;">
+                <option value="">Loading Storekeepers...</option>
+            </select>
+
+            <button id="btnAddNewEmployee" class="btn-primary" style="flex-shrink: 0; white-space: nowrap;">
+                <i style="width: 18px;" data-lucide="plus"></i>
+                Add Employee
+            </button>
+        </div>
+    </div>
+
+    <div class="table-container" style="overflow-x: auto;">
+        <table class="data-table" id="storeEmployeesTable" style="width: 100% !important;">
+            <thead>
+                <tr>
+                    <th style="min-width: 180px;">Employee</th>
+                    <th style="min-width: 130px;">Job Title</th>
+                    <th style="min-width: 120px;">Phone</th>
+                    <th style="min-width: 160px;">Email</th>
+                    <th style="min-width: 90px;">Status</th>
+                    <th class="text-center" style="width: 90px; min-width: 90px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+@section scripts {
+    <script src="~/views-js/storeEmployees.js" asp-append-version="true"></script>
+}

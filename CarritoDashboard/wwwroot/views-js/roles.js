@@ -264,7 +264,7 @@ function openCreateModal() {
         <form id="frmCreateRole">
             <div class="row" style="display: flex; gap: 15px; margin-bottom: 15px;">
                 <div class="form-group" style="flex: 1;">
-                    <label style="font-weight: 600; font-size: 13px;">Role Name <span style="color: red;">*</span></label>
+                    <label style="font-weight: 600; font-size: 13px;">Role Name</label>
                     <input type="text" id="roleName" placeholder="e.g. Moderator" class="form-control" required>
                 </div>
                 <div class="form-group" style="flex: 1.5;">
@@ -340,23 +340,17 @@ function createRoleWithPermissions() {
         url: `${baseApiUrl}/api/Role`,
         method: 'POST',
         data: { name, description },
-        showMessage: false,
+        showMessage: true,
         onSuccess: (response) => {
             if (response.status === 200) {
                 const newRoleId = response.data.roleId || response.data.id;
                 if (permissionIds.length > 0) {
                     assignPermissions(newRoleId, permissionIds, "Role created and permissions assigned successfully!");
                 } else {
-                    showNotification("Role created successfully!", "success");
                     loadRoles();
                     $.dynamicModal.close();
                 }
             }
-        },
-        onError: (xhr) => {
-            $('#popup-overlay').remove();
-            const msg = xhr.responseJSON?.responseMsg || "Failed to create role.";
-            showNotification(msg, "error");
         }
     });
 }
@@ -373,7 +367,7 @@ function openEditModal(role) {
         <form id="frmEditRole">
             <div class="row" style="display: flex; gap: 15px; margin-bottom: 15px;">
                 <div class="form-group" style="flex: 1;">
-                    <label style="font-weight: 600; font-size: 13px;">Role Name <span style="color: red;">*</span></label>
+                    <label style="font-weight: 600; font-size: 13px;">Role Name</label>
                     <input type="text" id="editRoleName" value="${role.name}" required placeholder="Enter Role Name">
                 </div>
                 <div class="form-group" style="flex: 1.5;">
@@ -459,14 +453,9 @@ function updateRoleAndPermissions(roleId) {
         url: `${baseApiUrl}/api/Role/${roleId}`,
         method: 'PUT',
         data: { name, description },
-        showMessage: false,
+        showMessage: true,
         onSuccess: (res) => {
             assignPermissions(roleId, permissionIds, "Permissions assigned successfully!");
-        },
-        onError: (xhr) => {
-            $('#popup-overlay').remove();
-            const msg = xhr.responseJSON?.responseMsg || "Failed to update role.";
-            showNotification(msg, "error");
         }
     });
 }
@@ -478,14 +467,8 @@ function assignPermissions(roleId, permIds, customSuccessMsg) {
         data: permIds,
         contentType: 'application/json',
         onSuccess: (response) => {
-            showNotification(customSuccessMsg || "Permissions assigned successfully!", "success");
             loadRoles();
             $.dynamicModal.close();
-        },
-        onError: (xhr) => {
-            $('#popup-overlay').remove();
-            const msg = xhr.responseJSON?.responseMsg || "Failed to assign permissions.";
-            showNotification(msg, "error");
         }
     });
 }
@@ -517,16 +500,10 @@ $(document).on('click', '.action-btn.delete', function () {
                 method: 'DELETE',
                 onSuccess: (res) => {
                     if (res.status === 200) {
-                        showNotification("Role deleted successfully", "success");
                         loadRoles();
                     } else {
                         showNotification("Unable to delete role", "error");
                     }
-                },
-                onError: (xhr) => {
-                    $('#popup-overlay').remove();
-                    const msg = xhr.responseJSON?.responseMsg || "Failed to delete role.";
-                    showNotification(msg, "error");
                 }
             });
         }

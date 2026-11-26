@@ -259,11 +259,6 @@ function addNewBrand() {
                 $.dynamicModal.close();
                 brandsTable.ajax.reload(null, false);
             }
-        },
-        onError: (xhr) => {
-            $('#popup-overlay').remove();
-            const msg = xhr.responseJSON?.responseMsg || "Failed to create brand.";
-            showNotification(msg, "error");
         }
     });
 }
@@ -282,7 +277,7 @@ $(document).on('click', '.action-btn.edit', function () {
     const editFormHtml = `
         <form id="frmEditBrand">
             <div class="form-group">
-                <label>Brand Name <span style="color: red;">*</span></label>
+                <label>Brand Name</label>
                 <input type="text" id="editIbName" value="${name}" required placeholder="Enter Brand Name">
             </div>
             <hr style="margin: 25px 0;">
@@ -343,11 +338,6 @@ function updateBrand(id) {
                 $.dynamicModal.close();
                 brandsTable.ajax.reload(null, false);
             }
-        },
-        onError: (xhr) => {
-            $('#popup-overlay').remove();
-            const msg = xhr.responseJSON?.responseMsg || "Failed to update brand.";
-            showNotification(msg, "error");
         }
     });
 }

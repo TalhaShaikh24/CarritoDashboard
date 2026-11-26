@@ -1,4 +1,4 @@
-﻿let settlementTable;
+let settlementTable;
 const currentUserId = 1;
 const pageSizeMaxValue = 10000000;
 
@@ -172,7 +172,7 @@ $('#btnAddNewSettlement').click(function () {
 
 function populateTargetUserSelect(typeVal) {
     const $targetLabel = $("#newSetTargetUserLabel");
-    $targetLabel.html(((typeVal === SettlementType.RiderCodSettlement) ? 'Rider' : 'Storekeeper') + ' <span style="color: red;">*</span>');
+    $targetLabel.html(((typeVal === SettlementType.RiderCodSettlement) ? 'Rider' : 'Storekeeper') + '');
 
     const $targetSelect = $("#newSetTargetUser");
     $targetSelect.empty().append('<option value="">Select User</option>');
@@ -221,11 +221,6 @@ function saveNewSettlement() {
                 $.dynamicModal.close();
                 settlementTable.ajax.reload(null, false);
             }
-        },
-        onError: (xhr) => {
-            $('#popup-overlay').remove();
-            const msg = xhr.responseJSON?.responseMsg || "Failed to create settlement.";
-            showNotification(msg, "error");
         }
     });
 }
@@ -267,19 +262,13 @@ function updateSettlementStatus(id, newStatus) {
                 method: 'PUT',
                 data: JSON.stringify({ status: parseInt(statusToUpdate) }), 
                 contentType: 'application/json',
-                showMessage: false,
+                showMessage: true,
                 showErrorModal: false,
                 onSuccess: (res) => {
                     if (res.status === 200) {
                         $.dynamicModal.close();
-                        showNotification("Settlement status updated successfully.", "success");
                         settlementTable.ajax.reload(null, false);
                     }
-                },
-                onError: function (xhr) {
-                    $('#popup-overlay').remove();
-                    const msg = xhr.responseJSON?.responseMsg || "Failed to update settlement status.";
-                    showNotification(msg, "error");
                 }
             });
         },

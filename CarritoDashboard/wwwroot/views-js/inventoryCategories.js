@@ -1,4 +1,4 @@
-﻿let categoriesTable;
+let categoriesTable;
 
 function getActiveStorekeeperId() {
     if (AuthHelper.isStorekeeper()) {
@@ -253,11 +253,6 @@ function addNewCategory() {
                 $.dynamicModal.close();
                 categoriesTable.ajax.reload(null, false);
             }
-        },
-        onError: (xhr) => {
-            $('#popup-overlay').remove();
-            const msg = xhr.responseJSON?.responseMsg || "Failed to create category.";
-            showNotification(msg, "error");
         }
     });
 }
@@ -274,7 +269,7 @@ $(document).on('click', '.action-btn.edit', function () {
     const editFormHtml = `
         <form id="frmEditCategory">
             <div class="form-group">
-                <label>Category Name <span style="color: red;">*</span></label>
+                <label>Category Name</label>
                 <input type="text" id="editIcName" value="${name}" required placeholder="Enter Category Name">
             </div>
             <hr style="margin: 25px 0;">
@@ -334,11 +329,6 @@ function updateCategory(id) {
                 $.dynamicModal.close();
                 categoriesTable.ajax.reload(null, false);
             }
-        },
-        onError: (xhr) => {
-            $('#popup-overlay').remove();
-            const msg = xhr.responseJSON?.responseMsg || "Failed to update category.";
-            showNotification(msg, "error");
         }
     });
 }

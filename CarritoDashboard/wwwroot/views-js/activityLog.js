@@ -298,8 +298,7 @@ function loadActivityEndpoints() {
             if ($filter.data('customSelect')) {
                 $filter.customSelect('refresh');
             }
-        },
-        onError: () => { }
+        }
     });
 }
 

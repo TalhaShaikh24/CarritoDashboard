@@ -1,4 +1,4 @@
-﻿let customersTable;
+let customersTable;
 let customerDetailsCache = {};
 
 // Store files from uploader plugin
@@ -12,12 +12,6 @@ $(document).ready(() => {
     // Search
     $('#customerSearch').on('input', function () {
         customersTable.search(this.value).draw();
-    });
-    
-    $("#myDatePicker").dateRangePicker({
-        onSelect: function (range) {
-            console.log('Date range selected:', range.start, range.end);
-        }
     });
 
     function initializeDataTable() {
@@ -36,7 +30,25 @@ $(document).ready(() => {
                 error: (xhr) => handleAjaxError(xhr, "Failed to load customers")
             },
             columns: [
-                { data: 'fullName', render: d => `<strong>${d || 'N/A'}</strong>` },
+                {
+                    data: 'fullName',
+                    render: (d, type, row) => {
+                        const name = d || 'N/A';
+                        const initials = name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+                        const photo = row.profilePhotoFilePath
+                            ? (row.profilePhotoFilePath.startsWith('http') ? row.profilePhotoFilePath : `${baseApiUrl}/${row.profilePhotoFilePath}`)
+                            : null;
+                        const avatarHtml = photo
+                            ? `<img src="${photo}" alt="${name}" style="width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 1px solid #e2e8f0; flex-shrink: 0;" onerror="this.style.display='none';">`
+                            : `<div style="width: 36px; height: 36px; border-radius: 50%; background: #e0f2fe; color: #0284c7; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex-shrink: 0;">${initials}</div>`;
+                        return `
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                ${avatarHtml}
+                                <strong>${name}</strong>
+                            </div>
+                        `;
+                    }
+                },
                 { data: 'email', render: d => `<span class="text-muted">${d || 'Not provided'}</span>` },
                 { data: 'phone', render: d => `<span class="text-muted">${d || 'N/A'}</span>` },
                 {
@@ -104,11 +116,13 @@ $(document).ready(() => {
         }
 
         return new Promise((resolve, reject) => {
+            let settled = false;
             ajaxRequest({
                 url: `${baseApiUrl}/api/Customer/${customerId}`,
                 method: 'GET',
                 showMessage: false,
                 onSuccess: response => {
+                    settled = true;
                     if (response.status === 200 && response.data) {
                         customerDetailsCache[customerId] = response.data;
                         resolve(response.data);
@@ -116,7 +130,9 @@ $(document).ready(() => {
                         reject();
                     }
                 },
-                onError: () => reject()
+                onComplete: () => {
+                    if (!settled) reject();
+                }
             });
         });
     }
@@ -128,9 +144,16 @@ $(document).ready(() => {
             debugger
             const editFormHtml = `
                 <form id="frmEditCustomer">
-                    <div class="form-group"><label>Full Name *</label><input type="text" id="editCustomerFullName" value="${user.fullName || ''}" required placeholder="Enter Full Name"></div>
+                    <div class="form-group"><label>Full Name</label><input type="text" id="editCustomerFullName" value="${user.fullName || ''}" required placeholder="Enter Full Name"></div>
                     <div class="form-group"><label>Email</label><input type="email" id="editCustomerEmail" value="${user.email || ''}" placeholder="Enter Email"></div>
-                    <div class="form-group"><label>Phone *</label><input type="tel" id="editCustomerPhone" value="${user.phone || ''}" required placeholder="Enter Phone"></div>
+                    <div class="form-group"><label>Phone</label><input type="tel" id="editCustomerPhone" value="${user.phone || ''}" disabled></div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="editCustomerIsActive" class="form-control">
+                            <option value="true" ${user.isActive !== false && user.isActive !== 0 ? 'selected' : ''}>Active</option>
+                            <option value="false" ${user.isActive === false || user.isActive === 0 ? 'selected' : ''}>Inactive</option>
+                        </select>
+                    </div>
 
                     <hr style="margin:20px 0;">
 
@@ -167,14 +190,13 @@ $(document).ready(() => {
 
         formData.append('FullName', $('#editCustomerFullName').val().trim());
         formData.append('Email', $('#editCustomerEmail').val().trim() || '');
-        formData.append('Phone', $('#editCustomerPhone').val().trim());
-        formData.append('IsActive', true);
+        formData.append('IsActive', $('#editCustomerIsActive').val());
 
         const files = selectedFiles.editCustomer;
         if (files.profile) formData.append('ProfilePhoto', files.profile);
 
-        if (!$('#editCustomerFullName').val() || !$('#editCustomerPhone').val()) {
-            showNotification("Full Name & Phone are required", "error");
+        if (!$('#editCustomerFullName').val()) {
+            showNotification("Full Name is required", "error");
             return;
         }
 
@@ -193,141 +215,88 @@ $(document).ready(() => {
                     delete customerDetailsCache[customerId];
                     customersTable.ajax.reload(null, false);
                 }
-            },
-            onError: (xhr) => {
-                $('#popup-overlay').remove();
-                const msg = xhr.responseJSON?.responseMsg || "Failed to update customer.";
-                showNotification(msg, "error");
-            }
-        });
-    }
-
-    function addNewCustomer() {
-        const formData = new FormData();
-        const files = selectedFiles.newCustomer;
-
-        const required = {
-            fullName: $('#customerFullName').val().trim(),
-            username: $('#customerUsername').val().trim(),
-            password: $('#customerPassword').val(),
-            phone: $('#customerPhone').val().trim()
-        };
-
-        for (const [key, value] of Object.entries(required)) {
-            if (!value) {
-                showNotification(`Please fill ${key.replace(/([A-Z])/g, ' $1').toLowerCase()}`, "error");
-                return;
-            }
-        }
-
-        formData.append('RoleId', 4); // Customer role
-        formData.append('FullName', required.fullName);
-        formData.append('Username', required.username);
-        formData.append('Password', required.password);
-        formData.append('Email', $('#customerEmail').val().trim() || '');
-        formData.append('Phone', required.phone);
-        formData.append('IsActive', true);
-
-        // Optional address
-        const addressFields = ['Address', 'City', 'State', 'ZipCode', 'Latitude', 'Longitude'];
-        addressFields.forEach(field => {
-            const val = $(`#customer${field}`).val()?.trim();
-            if (val) formData.append(field, val);
-        });
-
-        if (files.profile) formData.append('ProfilePhoto', files.profile);
-
-        showNotification("Creating customer...", "info");
-
-        ajaxRequest({
-            url: `${baseApiUrl}/api/Customer`,
-            method: 'POST',
-            data: formData,
-            processData: false,
-            contentType: false,
-            showMessage: true,
-            onSuccess: response => {
-                if (response.status === 200) {
-                    $.dynamicModal.close();
-                    customersTable.ajax.reload(null, false);
-                }
-            },
-            onError: (xhr) => {
-                $('#popup-overlay').remove();
-                const msg = xhr.responseJSON?.responseMsg || "Failed to create customer.";
-                showNotification(msg, "error");
             }
         });
     }
 
     // Event handlers
-    $('#btnAddNewCustomer').click(() => {
-        selectedFiles.newCustomer = {};
-
-        $.dynamicModal({
-            title: "Add New Customer",
-            bodyHtml: $('#customerFormTemplate').html(),
-            buttons: [
-                { text: "Cancel", class: "btn-outline", action: "close" },
-                { text: "Create Customer", class: "btn-primary", action: "save" }
-            ],
-            onButtonClick: action => {
-                if (action === "save") {
-                    addNewCustomer();
-                    return true;
-                }
-            }
-        });
-
-        initUploader('#customerProfilePhoto', 'newCustomer', 'profile');
-    });
-
     $(document).on('click', '.action-btn.view[data-type="customer"]', function () {
       
         const customerId = $(this).data('customerid');
 
         getCustomerDetails(customerId).then(customer => {
-            const user = customer.user || {};
-            const photoUrl = p => p ? `${baseApiUrl}/${p}` : null;
+            const user = customer.user || customer || {};
+            const photoUrl = p => p ? (p.startsWith('http') ? p : `${baseApiUrl}/${p}`) : null;
+            const active = user.isActive !== false && user.isActive !== 0;
+            const initials = (user.fullName || 'C').split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+            const esc = str => str ? String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') : '';
+            const joinedFormatted = user.createdAt ? new Date(user.createdAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '-';
+            const updatedFormatted = user.updatedAt ? new Date(user.updatedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Never';
+            const avatarSrc = photoUrl(customer.profilePhotoFilePath);
 
-            let addressesHtml = '<p class="text-muted">No addresses added yet</p>';
+            const avatarHtml = avatarSrc
+                ? `<img src="${avatarSrc}" alt="${esc(user.fullName)}" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 2px solid #e2e8f0; flex-shrink: 0;">`
+                : `<div style="width: 50px; height: 50px; border-radius: 50%; background: #0284c7; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; flex-shrink: 0;">${initials}</div>`;
+
+            let addressesHtml = '<p style="color: #64748b; font-size: 13px; margin: 0;">No addresses added yet.</p>';
             if (customer.addresses?.length > 0) {
                 addressesHtml = customer.addresses.map(a => `
-                    <div class="address-item ${a.isDefault ? 'default' : ''}">
-                        <strong>${a.city || ''}, ${a.state || ''}${a.isDefault ? ' <small>(Default)</small>' : ''}</strong>
-                        <p>${a.address || ''}</p>
-                        <small>Zip: ${a.zipCode || '—'} • ${a.latitude ? `Lat: ${a.latitude}, Lng: ${a.longitude}` : ''}</small>
+                    <div style="background: #ffffff; padding: 12px; border-radius: 8px; border: 1px solid ${a.isDefault ? '#bae6fd' : '#f1f5f9'}; margin-bottom: 8px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                            <strong style="color: #0f172a; font-size: 13px;">${esc(a.city || '')}${a.state ? `, ${esc(a.state)}` : ''}</strong>
+                            ${a.isDefault ? '<span class="badge" style="background: rgba(2, 132, 199, 0.1); color: #0284c7; font-weight: 600; padding: 2px 8px; border-radius: 4px; font-size: 11px;">Default</span>' : ''}
+                        </div>
+                        <p style="margin: 0 0 4px; color: #334155; font-size: 13px;">${esc(a.address || '')}</p>
+                        <small style="color: #64748b; font-size: 11.5px;">Zip: ${esc(a.zipCode) || '—'}${a.latitude ? ` • Lat: ${a.latitude}, Lng: ${a.longitude}` : ''}</small>
                     </div>
                 `).join('');
             }
 
             const detailsHtml = `
-                <div class="user-header">
-                    ${photoUrl(customer.profilePhotoFilePath) ?
-                    `<img src="${photoUrl(customer.profilePhotoFilePath)}" class="user-avatar-large">` :
-                    `<div class="user-avatar-large">${user.fullName?.charAt(0)?.toUpperCase() || '?'}</div>`
-                }
-                    <div class="user-header-info">
-                        <h3>${user.fullName || 'N/A'}</h3>
-                        <p>Customer • ${user.isActive !== false ? '<span class="status-badge active">Active</span>' : '<span class="status-badge inactive">Inactive</span>'}</p>
+                <div style="padding: 10px 0;">
+                    <div style="display: flex; align-items: center; gap: 14px; background: #f8fafc; padding: 16px; border-radius: 10px; border: 1px solid #e2e8f0; margin-bottom: 20px;">
+                        ${avatarHtml}
+                        <div style="flex: 1; min-width: 0;">
+                            <h3 style="margin: 0 0 4px; color: #0f172a; font-size: 18px; word-break: break-all;">${esc(user.fullName) || 'N/A'}</h3>
+                            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                                <span class="badge" style="background: rgba(2, 132, 199, 0.1); color: #0284c7; font-weight: 600; padding: 3px 8px; border-radius: 4px; font-size: 12px;">Customer</span>
+                                <span class="status-badge ${active ? 'active' : 'inactive'}">${active ? 'Active' : 'Inactive'}</span>
+                            </div>
+                        </div>
                     </div>
-                </div>
 
-                <div class="user-detail-item"><i data-lucide="user"></i><div><span class="detail-label">Username</span><span>${user.username || 'N/A'}</span></div></div>
-                <div class="user-detail-item"><i data-lucide="mail"></i><div><span class="detail-label">Email</span><span>${user.email || 'Not provided'}</span></div></div>
-                <div class="user-detail-item"><i data-lucide="phone"></i><div><span class="detail-label">Phone</span><span>${user.phone || 'N/A'}</span></div></div>
-                <div class="user-detail-item"><i data-lucide="calendar"></i><div><span class="detail-label">Joined</span><span>${new Date(user.createdAt).toLocaleString()}</span></div></div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; font-size: 13px; margin-bottom: 18px;">
+                        <div style="background: #ffffff; padding: 12px; border-radius: 8px; border: 1px solid #f1f5f9;">
+                            <span style="color: #64748b; display: block; font-size: 12px; margin-bottom: 2px;">Phone Number</span>
+                            <strong style="color: #0f172a;">${esc(user.phone) || '-'}</strong>
+                        </div>
+                        <div style="background: #ffffff; padding: 12px; border-radius: 8px; border: 1px solid #f1f5f9;">
+                            <span style="color: #64748b; display: block; font-size: 12px; margin-bottom: 2px;">Email Address</span>
+                            <strong style="color: #0f172a; word-break: break-all;">${esc(user.email) || 'Not provided'}</strong>
+                        </div>
+                        <div style="background: #ffffff; padding: 12px; border-radius: 8px; border: 1px solid #f1f5f9;">
+                            <span style="color: #64748b; display: block; font-size: 12px; margin-bottom: 2px;">Customer ID</span>
+                            <strong style="color: #0284c7;">#CUST-${customer.id || customerId}</strong>
+                        </div>
+                        <div style="background: #ffffff; padding: 12px; border-radius: 8px; border: 1px solid #f1f5f9;">
+                            <span style="color: #64748b; display: block; font-size: 12px; margin-bottom: 2px;">Joined Date</span>
+                            <span style="color: #334155;">${joinedFormatted}</span>
+                        </div>
+                        <div style="background: #ffffff; padding: 12px; border-radius: 8px; border: 1px solid #f1f5f9;">
+                            <span style="color: #64748b; display: block; font-size: 12px; margin-bottom: 2px;">Last Updated</span>
+                            <span style="color: #334155;">${updatedFormatted}</span>
+                        </div>
+                    </div>
 
-                <div class="user-detail-section mt-4">
-                    <h4><i data-lucide="map-pin"></i> Addresses</h4>
-                    <div class="addresses-container mt-2">
+                    <div>
+                        <h4 style="font-size: 13px; color: #475569; margin: 0 0 8px;">Saved Addresses</h4>
                         ${addressesHtml}
                     </div>
                 </div>
             `;
 
             $.dynamicModal({
-                title: "Customer Details",
+                title: `Customer Details - #${customer.id || customerId}`,
                 bodyHtml: detailsHtml,
                 buttons: [{ text: "Close", class: "btn-outline", action: "close" }]
             });

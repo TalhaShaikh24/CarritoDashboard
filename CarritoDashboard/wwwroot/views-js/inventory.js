@@ -572,11 +572,6 @@ function addNewInventory() {
                 $.dynamicModal.close();
                 inventoryTable.ajax.reload(null, false);
             }
-        },
-        onError: (xhr) => {
-            $('#popup-overlay').remove();
-            const msg = xhr.responseJSON?.responseMsg || "Failed to create inventory item.";
-            showNotification(msg, "error");
         }
     });
 }
@@ -655,11 +650,6 @@ function updateInventory(id) {
                 $.dynamicModal.close();
                 inventoryTable.ajax.reload(null, false);
             }
-        },
-        onError: (xhr) => {
-            $('#popup-overlay').remove();
-            const msg = xhr.responseJSON?.responseMsg || "Failed to update inventory item.";
-            showNotification(msg, "error");
         }
     });
 }
@@ -780,8 +770,7 @@ function submitQuickAddPopup() {
                 });
             }
         },
-        onError: () => {
-            $('#popup-overlay').remove();
+        onComplete: () => {
             $saveBtn.prop('disabled', false);
         }
     });
@@ -825,7 +814,7 @@ $('#btnAddNewInventory').click(function () {
     const addFormHtml = `
         <form id="frmAddInventory">
             <div class="form-group">
-                <label>Title *</label>
+                <label>Title</label>
                 <input type="text" id="newInvTitle" class="form-control" required placeholder="Enter Title">
             </div>
             
@@ -853,7 +842,7 @@ $('#btnAddNewInventory').click(function () {
 
             <div class="form-row">
                 <div class="form-group col-md-6">
-                    <label>Type *</label>
+                    <label>Type</label>
                     <select id="newInvType" class="form-control" required>
                         <option value="">Select Type</option>
                         <option value="1" selected>Pack Item</option>
@@ -879,28 +868,28 @@ $('#btnAddNewInventory').click(function () {
                     <input type="number" id="newInvPackSize" class="form-control" min="0" placeholder="Enter Pack Size">
                 </div>
                 <div class="form-group col-md-3">
-                    <label id="newInvStockLabel">Stock *</label>
+                    <label id="newInvStockLabel">Stock</label>
                     <input type="number" id="newInvStock" class="form-control" min="0" required placeholder="Enter Initial Stock">
                 </div>
                 <div class="form-group col-md-3">
-                    <label>Min Order Quantity *</label>
+                    <label>Min Order Quantity</label>
                     <input type="number" id="newInvMinOrderQuantity" class="form-control" min="0" required placeholder="Enter Min Order Quantity">
                 </div>
                 <div class="form-group col-md-4">
-                    <label>Tax Rate *</label>
+                    <label>Tax Rate</label>
                     <select id="newInvTaxRate" class="form-control">
                         ${getTaxRateOptionsHtml()}
                     </select>
                 </div>
                 <div class="form-group col-md-4">
-                    <label>Tax Type *</label>
+                    <label>Tax Type</label>
                     <select id="newInvTaxType" class="form-control">
                         <option value="1">Inclusive</option>
                         <option value="2">Exclusive</option>
                     </select>
                 </div>
                 <div class="form-group col-md-4">
-                    <label id="newInvPriceLabel">Price *</label>
+                    <label id="newInvPriceLabel">Price</label>
                     <input type="number" id="newInvPrice" class="form-control" min="0" required placeholder="Enter Price">
                 </div>
                 <div class="form-group col-md-4">
@@ -1236,10 +1225,6 @@ function downloadImportSampleFile() {
             } else {
                 generateImportSampleFile(buildImportTemplateRows());
             }
-        },
-        onError: () => {
-            $('#popup-overlay').remove();
-            showNotification('Failed to download sample file.', 'error');
         }
     });
 }
@@ -1736,11 +1721,6 @@ function submitImportInventory() {
                     inventoryTable.ajax.reload(null, false);
                 }
             }
-        },
-        onError: (xhr) => {
-            $('#popup-overlay').remove();
-            const msg = xhr.responseJSON?.responseMsg || "Failed to import inventory items.";
-            showNotification(msg, "error");
         }
     });
 }

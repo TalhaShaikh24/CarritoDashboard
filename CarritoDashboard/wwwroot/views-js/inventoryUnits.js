@@ -113,7 +113,7 @@ $(document).on('click', '.action-btn.edit', function () {
     const editFormHtml = `
         <form id="frmEditUnit">
             <div class="form-group">
-                <label>Unit Name <span style="color: red;">*</span></label>
+                <label>Unit Name</label>
                 <input type="text" id="unitName" class="form-control" value="${name}" required placeholder="Enter Unit Name">
             </div>
         </form>
@@ -165,11 +165,6 @@ function saveUnit(method, id = null) {
                 $.dynamicModal.close();
                 unitsTable.ajax.reload(null, false);
             }
-        },
-        onError: (xhr) => {
-            $('#popup-overlay').remove();
-            const msg = xhr.responseJSON?.responseMsg || "Failed to save unit.";
-            showNotification(msg, "error");
         }
     });
 }

@@ -1,4 +1,4 @@
-﻿let adminsTable;
+let adminsTable;
 let adminDetailsCache = {};
 
 $(document).ready(() => {
@@ -105,13 +105,7 @@ function addNewAdmin() {
             if (response.status === 200) {
                 $.dynamicModal.close();
                 adminsTable.ajax.reload();
-                showNotification("Admin created and OTP sent!", "success");
             }
-        },
-        onError: (xhr) => {
-            $('#popup-overlay').remove();
-            const msg = xhr.responseJSON?.responseMsg || "Failed to create admin.";
-            showNotification(msg, "error");
         }
     });
 }
@@ -127,7 +121,7 @@ function editAdmin(adminId) {
                 <form id="frmEditAdmin">
                     <div class="form-group"><label>Full Name</label><input type="text" id="editAdmFullName" value="${adm.fullName}" placeholder="Enter Full Name"></div>
                     <div class="form-group"><label>Designation</label><input type="text" id="editAdmDesignation" value="${adm.designation}" placeholder="Enter Designation"></div>
-                    <div class="form-group"><label>Phone</label><input type="text" id="editAdmPhone" value="${adm.phone}" placeholder="Enter Phone"></div>
+                    <div class="form-group"><label>Phone</label><input type="text" id="editAdmPhone" value="${adm.phone || ''}" disabled></div>
                     <div class="form-group">
                         <label>Status</label>
                         <select id="editAdmActive">
@@ -159,7 +153,6 @@ function updateAdmin(adminId) {
     const payload = {
         FullName: $('#editAdmFullName').val(),
         Designation: $('#editAdmDesignation').val(),
-        Phone: $('#editAdmPhone').val(),
         IsActive: $('#editAdmActive').val() === "true",
         RoleId: 1
     };
@@ -172,11 +165,6 @@ function updateAdmin(adminId) {
         onSuccess: () => {
             $.dynamicModal.close();
             adminsTable.ajax.reload(null, false);
-        },
-        onError: (xhr) => {
-            $('#popup-overlay').remove();
-            const msg = xhr.responseJSON?.responseMsg || "Failed to update admin.";
-            showNotification(msg, "error");
         }
     });
 }
@@ -199,50 +187,54 @@ $(document).on('click', '.action-btn.view', function () {
         onSuccess: (response) => {
             if (response.status === 200 && response.data) {
                 const adm = response.data;
+                const active = !!adm.isActive;
+                const initials = (adm.fullName || 'A').split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+                const esc = str => str ? String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') : '';
+                const dateFormatted = adm.createdAt ? new Date(adm.createdAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '-';
+                const updatedFormatted = adm.updatedAt ? new Date(adm.updatedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Never';
 
                 const detailsHtml = `
-                    <div class="user-header">
-                        <div class="user-avatar-large">${adm.fullName?.charAt(0)?.toUpperCase()}</div>
-                        <div class="user-header-info">
-                            <h3>${adm.fullName}</h3>
-                            <p>${adm.designation} • ${adm.isActive ?
-                        '<span class="status-badge active">Active</span>' :
-                        '<span class="status-badge inactive">Inactive</span>'}</p>
+                    <div style="padding: 10px 0;">
+                        <div style="display: flex; align-items: center; gap: 14px; background: #f8fafc; padding: 16px; border-radius: 10px; border: 1px solid #e2e8f0; margin-bottom: 20px;">
+                            <div style="width: 50px; height: 50px; border-radius: 50%; background: #0284c7; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; flex-shrink: 0;">
+                                ${initials}
+                            </div>
+                            <div style="flex: 1; min-width: 0;">
+                                <h3 style="margin: 0 0 4px; color: #0f172a; font-size: 18px; word-break: break-all;">${esc(adm.fullName) || 'N/A'}</h3>
+                                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                                    <span class="badge" style="background: rgba(2, 132, 199, 0.1); color: #0284c7; font-weight: 600; padding: 3px 8px; border-radius: 4px; font-size: 12px;">${esc(adm.designation) || 'Admin'}</span>
+                                    <span class="status-badge ${active ? 'active' : 'inactive'}">${active ? 'Active' : 'Inactive'}</span>
+                                </div>
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="user-detail-item">
-                        <i data-lucide="user"></i>
-                        <div>
-                            <span class="detail-label">Full Name</span>
-                            <span class="detail-value">${adm.fullName || 'N/A'}</span>
-                        </div>
-                    </div>
-                    <div class="user-detail-item">
-                        <i data-lucide="mail"></i>
-                        <div>
-                            <span class="detail-label">Email</span>
-                            <span class="detail-value">${adm.email || 'Not provided'}</span>
-                        </div>
-                    </div>
-                    <div class="user-detail-item">
-                        <i data-lucide="phone"></i>
-                        <div>
-                            <span class="detail-label">Phone</span>
-                            <span class="detail-value">${adm.phone || 'N/A'}</span>
-                        </div>
-                    </div>
-                    <div class="user-detail-item">
-                        <i data-lucide="briefcase"></i>
-                        <div>
-                            <span class="detail-label">Designation</span>
-                            <span class="detail-value">${adm.designation || 'N/A'}</span>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; font-size: 13px;">
+                            <div style="background: #ffffff; padding: 12px; border-radius: 8px; border: 1px solid #f1f5f9;">
+                                <span style="color: #64748b; display: block; font-size: 12px; margin-bottom: 2px;">Phone Number</span>
+                                <strong style="color: #0f172a;">${esc(adm.phone) || '-'}</strong>
+                            </div>
+                            <div style="background: #ffffff; padding: 12px; border-radius: 8px; border: 1px solid #f1f5f9;">
+                                <span style="color: #64748b; display: block; font-size: 12px; margin-bottom: 2px;">Email Address</span>
+                                <strong style="color: #0f172a; word-break: break-all;">${esc(adm.email) || 'Not provided'}</strong>
+                            </div>
+                            <div style="background: #ffffff; padding: 12px; border-radius: 8px; border: 1px solid #f1f5f9;">
+                                <span style="color: #64748b; display: block; font-size: 12px; margin-bottom: 2px;">Designation</span>
+                                <strong style="color: #0284c7;">${esc(adm.designation) || '-'}</strong>
+                            </div>
+                            <div style="background: #ffffff; padding: 12px; border-radius: 8px; border: 1px solid #f1f5f9;">
+                                <span style="color: #64748b; display: block; font-size: 12px; margin-bottom: 2px;">Created Date</span>
+                                <span style="color: #334155;">${dateFormatted}</span>
+                            </div>
+                            <div style="background: #ffffff; padding: 12px; border-radius: 8px; border: 1px solid #f1f5f9;">
+                                <span style="color: #64748b; display: block; font-size: 12px; margin-bottom: 2px;">Last Updated</span>
+                                <span style="color: #334155;">${updatedFormatted}</span>
+                            </div>
                         </div>
                     </div>
                 `;
 
                 $.dynamicModal({
-                    title: "Admin Details",
+                    title: `Admin Details - #${adm.id || adminId}`,
                     bodyHtml: detailsHtml,
                     buttons: [{ text: "Close", class: "btn-outline", action: "close" }]
                 });

@@ -129,11 +129,13 @@ function getStorekeeperDetails(storekeeperId, forceRefresh = false) {
     }
 
     return new Promise((resolve, reject) => {
+        let settled = false;
         ajaxRequest({
             url: `${baseApiUrl}/api/Storekeeper/${storekeeperId}`,
             method: 'GET',
             showMessage: false,
             onSuccess: (response) => {
+                settled = true;
                 if (response.status === 200 && response.data) {
                     storekeeperDetailsCache[storekeeperId] = response.data;
                     resolve(response.data);
@@ -142,7 +144,9 @@ function getStorekeeperDetails(storekeeperId, forceRefresh = false) {
                     showNotification("Failed to load storekeeper details", "error");
                 }
             },
-            onError: () => reject()
+            onComplete: () => {
+                if (!settled) reject();
+            }
         });
     });
 }
@@ -155,18 +159,18 @@ function editStorekeeper(storekeeperId) {
 
         const editFormHtml = `
                 <form id="frmEditStorekeeper">
-                    <div class="form-group"><label>Full Name *</label><input type="text" id="editSkFullName" value="${sk.fullName || ''}" required placeholder="Enter Full Name"></div>
-                    <div class="form-group"><label>Phone *</label><input type="tel" id="editSkPhone" value="${sk.phone || ''}" required placeholder="Enter Phone"></div>
+                    <div class="form-group"><label>Full Name</label><input type="text" id="editSkFullName" value="${sk.fullName || ''}" required placeholder="Enter Full Name"></div>
+                    <div class="form-group"><label>Phone</label><input type="tel" id="editSkPhone" value="${sk.phone || ''}" disabled></div>
                     <div class="form-group"><label>Email</label><input type="email" id="editSkEmail" value="${sk.email || ''}" placeholder="Enter Email"></div>
                     
                     <hr style="margin:20px 0;">
                     
-                    <div class="form-group"><label>Store Name *</label><input type="text" id="editSkStoreName" value="${sk.storeName || ''}" required placeholder="Enter Store Name"></div>
-                    <div class="form-group"><label>NIC Number *</label><input type="text" id="editSkNIC" value="${sk.nic || ''}" required placeholder="Enter NIC Number"></div>
-                    <div class="form-group"><label>Address *</label><textarea id="editSkAddress" rows="2" required placeholder="Enter Address">${sk.address || ''}</textarea></div>
+                    <div class="form-group"><label>Store Name</label><input type="text" id="editSkStoreName" value="${sk.storeName || ''}" required placeholder="Enter Store Name"></div>
+                    <div class="form-group"><label>NIC Number</label><input type="text" id="editSkNIC" value="${sk.nic || ''}" required placeholder="Enter NIC Number"></div>
+                    <div class="form-group"><label>Address</label><textarea id="editSkAddress" rows="2" required placeholder="Enter Address">${sk.address || ''}</textarea></div>
                     <div class="form-row">
-                        <div class="form-group"><label>State *</label><input type="text" id="editSkState" value="${sk.state || ''}" required placeholder="Enter State"></div>
-                        <div class="form-group"><label>City *</label><input type="text" id="editSkCity" value="${sk.city || ''}" required placeholder="Enter City"></div>
+                        <div class="form-group"><label>State</label><input type="text" id="editSkState" value="${sk.state || ''}" required placeholder="Enter State"></div>
+                        <div class="form-group"><label>City</label><input type="text" id="editSkCity" value="${sk.city || ''}" required placeholder="Enter City"></div>
                     </div>
                     <div class="form-row">
                         <div class="form-group"><label>Zip Code</label><input type="text" id="editSkZipCode" value="${sk.zipCode || ''}" placeholder="Enter Zip Code"></div>
@@ -248,17 +252,11 @@ function updateStorekeeper(storekeeperId) {
     const formData = new FormData();
 
     const fullName = $('#editSkFullName').val().trim();
-    const phone = sanitizePhone($('#editSkPhone').val().trim());
     const storeName = $('#editSkStoreName').val().trim();
     const nic = sanitizeNIC($('#editSkNIC').val().trim());
 
-    if (!fullName || !phone || !storeName) {
-        showNotification("Full Name, Phone, and Store Name are required", "error");
-        return;
-    }
-
-    if (!/^03\d{9}$/.test(phone)) {
-        showNotification("Invalid phone number. Example: 03001234567 (11 digits)", "error");
+    if (!fullName || !storeName) {
+        showNotification("Full Name and Store Name are required", "error");
         return;
     }
 
@@ -268,9 +266,8 @@ function updateStorekeeper(storekeeperId) {
     }
 
     formData.append('FullName', fullName);
-    formData.append('Phone', phone);
     formData.append('Email', $('#editSkEmail').val().trim() || '');
-    formData.append('IsActive', true);
+    formData.append('IsActive', $('#editSkStatus').val() === '1');
     formData.append('StoreName', storeName);
     formData.append('NIC', nic);
     formData.append('Address', $('#editSkAddress').val().trim());
@@ -307,113 +304,6 @@ function updateStorekeeper(storekeeperId) {
                 delete storekeeperDetailsCache[storekeeperId];
                 storekeepersTable.ajax.reload(null, false);
             }
-        },
-        onError: (xhr) => {
-            $('#popup-overlay').remove();
-            const msg = xhr.responseJSON?.responseMsg || "Failed to update storekeeper.";
-            showNotification(msg, "error");
-        }
-    });
-}
-
-function addNewStorekeeper() {
-    const formData = new FormData();
-    const files = selectedFiles.newStorekeeper;
-
-    const required = {
-        fullName: $('#skFullName').val().trim(),
-        username: $('#skUsername').val().trim(),
-        password: $('#skPassword').val(),
-        phone: $('#skPhone').val().trim(),
-        storeName: $('#skStoreName').val().trim(),
-        nic: $('#skNIC').val().trim(),
-        address: $('#skAddress').val().trim(),
-        state: $('#skState').val().trim(),
-        city: $('#skCity').val().trim()
-    };
-
-    for (const [key, val] of Object.entries(required)) {
-        if (!val) {
-            showNotification(`Please fill all required fields (${key})`, "error");
-            return;
-        }
-    }
-
-    // Sanitize and validate Phone
-    const phone = sanitizePhone(required.phone);
-    if (!/^03\d{9}$/.test(phone)) {
-        showNotification("Invalid phone number. Format: 03001234567 (11 digits)", "error");
-        return;
-    }
-
-    // Sanitize and validate CNIC
-    const nic = sanitizeNIC(required.nic);
-    if (!/^\d{5}-\d{7}-\d{1}$/.test(nic)) {
-        showNotification("Invalid CNIC. Format: 12345-1234567-1", "error");
-        return;
-    }
-
-    const storePhotosList = Array.isArray(files.storePhotos)
-        ? files.storePhotos
-        : (files.storePhotos ? [files.storePhotos] : []);
-
-    if (!files.nicFront) {
-        showNotification("NIC Front photo is required", "error");
-        return;
-    }
-
-    if (!files.nicBack) {
-        showNotification("NIC Back photo is required", "error");
-        return;
-    }
-
-    if (!storePhotosList.length) {
-        showNotification("At least one Store Photo is required", "error");
-        return;
-    }
-
-    formData.append('RoleId', 2);
-    formData.append('Username', required.username);
-    formData.append('Password', required.password);
-    formData.append('FullName', required.fullName);
-    formData.append('Phone', phone);
-    formData.append('Email', $('#skEmail').val().trim() || '');
-    formData.append('IsActive', true);
-    formData.append('NIC', nic);
-    formData.append('StoreName', required.storeName);
-    formData.append('Address', required.address);
-    formData.append('State', required.state);
-    formData.append('City', required.city);
-    formData.append('ZipCode', $('#skZipCode').val().trim() || '');
-    formData.append('Status', $('#skStatus').val() || 1);
-
-    if (files.profile) formData.append('ProfilePhoto', files.profile);
-    formData.append('NICFrontPhoto', files.nicFront);
-    formData.append('NICBackPhoto', files.nicBack);
-
-    storePhotosList.forEach(file => {
-        formData.append('StorePhotos', file);
-    });
-
-    showNotification("Creating storekeeper...", "info");
-
-    ajaxRequest({
-        url: baseApiUrl + '/api/Storekeeper',
-        method: 'POST',
-        data: formData,
-        processData: false,
-        contentType: false,
-        showMessage: true,
-        onSuccess: (response) => {
-            if (response.status === 200 || response.statusCode === 200) {
-                $.dynamicModal.close();
-                storekeepersTable.ajax.reload(null, false);
-            }
-        },
-        onError: (xhr) => {
-            $('#popup-overlay').remove();
-            const msg = xhr.responseJSON?.responseMsg || "Failed to create storekeeper.";
-            showNotification(msg, "error");
         }
     });
 }
@@ -423,47 +313,91 @@ $(document).on('click', '.action-btn.view[data-type="storekeeper"]', function ()
     const storekeeperId = $(this).data('storekeeperid');
 
     getStorekeeperDetails(storekeeperId).then(sk => {
-        const photoUrl = p => p ? `${baseApiUrl}/${p}` : null;
+        const photoUrl = p => p ? (p.startsWith('http') ? p : `${baseApiUrl}/${p}`) : null;
+        const active = sk.status === 1 || sk.status === true;
+        const initials = (sk.storeName || sk.fullName || 'S').split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+        const esc = str => str ? String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') : '';
+        const dateFormatted = sk.createdAt ? new Date(sk.createdAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '-';
+        const updatedFormatted = sk.updatedAt ? new Date(sk.updatedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Never';
+        const avatarSrc = photoUrl(sk.profilePhotoFilePath);
 
-        let storePhotosHtml = '';
+        const avatarHtml = avatarSrc
+            ? `<img src="${avatarSrc}" alt="${esc(sk.storeName)}" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 2px solid #e2e8f0; flex-shrink: 0;">`
+            : `<div style="width: 50px; height: 50px; border-radius: 50%; background: #0284c7; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; flex-shrink: 0;">${initials}</div>`;
+
+        let storePhotosHtml = '<p style="color: #64748b; font-size: 13px; margin: 0;">No store photos available.</p>';
         if (sk.storePhotos?.length) {
-            storePhotosHtml = sk.storePhotos.map((p, i) => `
-                    <div>
-                        <strong>Store Photo ${i + 1}</strong><br>
-                        <img src="${photoUrl(p.photoFilePath)}" style="width:100%;border-radius:8px;margin-top:6px;">
-                    </div>
-                `).join('');
+            storePhotosHtml = `
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
+                    ${sk.storePhotos.map((p, i) => `
+                        <div>
+                            <span style="font-size: 11px; color: #64748b; display: block; margin-bottom: 3px;">Store Photo ${i + 1}</span>
+                            <a href="${photoUrl(p.photoFilePath)}" target="_blank" style="display: block; border-radius: 6px; overflow: hidden; border: 1px solid #cbd5e1;">
+                                <img src="${photoUrl(p.photoFilePath)}" alt="Store Photo ${i + 1}" style="width: 100%; height: 75px; object-fit: cover; display: block;">
+                            </a>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
         }
 
         const detailsHtml = `
-                <div class="user-header">
-                    ${photoUrl(sk.profilePhotoFilePath) ?
-                `<img src="${photoUrl(sk.profilePhotoFilePath)}" class="user-avatar-large">` :
-                `<div class="user-avatar-large">${sk.fullName?.charAt(0)?.toUpperCase()}</div>`
-            }
-                    <div class="user-header-info">
-                        <h3>${sk.storeName}</h3>
-                        <p>Owner: ${sk.fullName} • ${sk.status === 1 ? '<span class="status-badge active">Active</span>' : '<span class="status-badge inactive">Inactive</span>'}</p>
+            <div style="padding: 10px 0;">
+                <div style="display: flex; align-items: center; gap: 14px; background: #f8fafc; padding: 16px; border-radius: 10px; border: 1px solid #e2e8f0; margin-bottom: 20px;">
+                    ${avatarHtml}
+                    <div style="flex: 1; min-width: 0;">
+                        <h3 style="margin: 0 0 4px; color: #0f172a; font-size: 18px; word-break: break-all;">${esc(sk.storeName) || 'N/A'}</h3>
+                        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                            <span class="badge" style="background: rgba(2, 132, 199, 0.1); color: #0284c7; font-weight: 600; padding: 3px 8px; border-radius: 4px; font-size: 12px;">Owner: ${esc(sk.fullName) || 'N/A'}</span>
+                            <span class="status-badge ${active ? 'active' : 'inactive'}">${active ? 'Active' : 'Inactive'}</span>
+                        </div>
                     </div>
                 </div>
 
-                <div class="user-detail-item"><i data-lucide="user"></i><div><span class="detail-label">Owner Name</span><span class="detail-value">${sk.fullName || 'N/A'}</span></div></div>
-                <div class="user-detail-item"><i data-lucide="phone"></i><div><span class="detail-label">Phone</span><span class="detail-value">${sk.phone || 'N/A'}</span></div></div>
-                <div class="user-detail-item"><i data-lucide="mail"></i><div><span class="detail-label">Email</span><span class="detail-value">${sk.email || 'Not provided'}</span></div></div>
-                <div class="user-detail-item"><i data-lucide="id-card"></i><div><span class="detail-label">NIC</span><span class="detail-value">${sk.nic || 'N/A'}</span></div></div>
-                <div class="user-detail-item"><i data-lucide="map-pin"></i><div><span class="detail-label">Location</span><span class="detail-value">${sk.city}, ${sk.state}</span></div></div>
-                <div class="user-detail-item"><i data-lucide="calendar"></i><div><span class="detail-label">Created</span><span class="detail-value">${new Date(sk.createdAt).toLocaleString()}</span></div></div>
-
-                <div class="user-detail-section" style="margin-top:25px;">
-                    <h4><i data-lucide="images"></i> Store Photos</h4>
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;margin-top:12px;">
-                        ${storePhotosHtml || '<p style="color:#888;">No store photos available</p>'}
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; font-size: 13px; margin-bottom: 18px;">
+                    <div style="background: #ffffff; padding: 12px; border-radius: 8px; border: 1px solid #f1f5f9;">
+                        <span style="color: #64748b; display: block; font-size: 12px; margin-bottom: 2px;">Owner Name</span>
+                        <strong style="color: #0f172a;">${esc(sk.fullName) || '-'}</strong>
+                    </div>
+                    <div style="background: #ffffff; padding: 12px; border-radius: 8px; border: 1px solid #f1f5f9;">
+                        <span style="color: #64748b; display: block; font-size: 12px; margin-bottom: 2px;">Phone Number</span>
+                        <strong style="color: #0f172a;">${esc(sk.phone) || '-'}</strong>
+                    </div>
+                    <div style="background: #ffffff; padding: 12px; border-radius: 8px; border: 1px solid #f1f5f9;">
+                        <span style="color: #64748b; display: block; font-size: 12px; margin-bottom: 2px;">Email Address</span>
+                        <strong style="color: #0f172a; word-break: break-all;">${esc(sk.email) || 'Not provided'}</strong>
+                    </div>
+                    <div style="background: #ffffff; padding: 12px; border-radius: 8px; border: 1px solid #f1f5f9;">
+                        <span style="color: #64748b; display: block; font-size: 12px; margin-bottom: 2px;">CNIC / NIC No</span>
+                        <strong style="color: #0f172a;">${esc(sk.nic) || '-'}</strong>
+                    </div>
+                    <div style="background: #ffffff; padding: 12px; border-radius: 8px; border: 1px solid #f1f5f9;">
+                        <span style="color: #64748b; display: block; font-size: 12px; margin-bottom: 2px;">Location</span>
+                        <strong style="color: #0284c7;">${esc(sk.city) || ''}${sk.state ? `, ${esc(sk.state)}` : ''}</strong>
+                    </div>
+                    <div style="background: #ffffff; padding: 12px; border-radius: 8px; border: 1px solid #f1f5f9;">
+                        <span style="color: #64748b; display: block; font-size: 12px; margin-bottom: 2px;">Address</span>
+                        <span style="color: #334155;">${esc(sk.address) || '-'}</span>
+                    </div>
+                    <div style="background: #ffffff; padding: 12px; border-radius: 8px; border: 1px solid #f1f5f9;">
+                        <span style="color: #64748b; display: block; font-size: 12px; margin-bottom: 2px;">Created Date</span>
+                        <span style="color: #334155;">${dateFormatted}</span>
+                    </div>
+                    <div style="background: #ffffff; padding: 12px; border-radius: 8px; border: 1px solid #f1f5f9;">
+                        <span style="color: #64748b; display: block; font-size: 12px; margin-bottom: 2px;">Last Updated</span>
+                        <span style="color: #334155;">${updatedFormatted}</span>
                     </div>
                 </div>
-            `;
+
+                <div>
+                    <h4 style="font-size: 13px; color: #475569; margin: 0 0 8px;">Store Photos</h4>
+                    ${storePhotosHtml}
+                </div>
+            </div>
+        `;
 
         $.dynamicModal({
-            title: "Storekeeper Details",
+            title: `Storekeeper Details - #${sk.id || storekeeperId}`,
             bodyHtml: detailsHtml,
             buttons: [{ text: "Close", class: "btn-outline", action: "close" }]
         });
@@ -475,32 +409,6 @@ $(document).on('click', '.action-btn.view[data-type="storekeeper"]', function ()
 $(document).on('click', '.action-btn.edit[data-type="storekeeper"]', function () {
     debugger
     editStorekeeper($(this).data('storekeeperid'));
-});
-
-$('#btnAddNewStorekeeper').click(function () {
-    selectedFiles.newStorekeeper = {
-        storePhotos: []
-    };
-
-    $.dynamicModal({
-        title: "Add New Storekeeper",
-        bodyHtml: $('#storekeeperFormTemplate').html(),
-        buttons: [
-            { text: "Cancel", class: "btn-outline", action: "close" },
-            { text: "Create Storekeeper", class: "btn-primary", action: "save" }
-        ],
-        onButtonClick: function (action) {
-            if (action === "save") {
-                addNewStorekeeper();
-                return true;
-            }
-        }
-    });
-
-    initUploader('#skProfilePhoto', 'newStorekeeper', 'profile');
-    initUploader('#skNICFront', 'newStorekeeper', 'nicFront');
-    initUploader('#skNICBack', 'newStorekeeper', 'nicBack');
-    initUploader('#skStorePhotos', 'newStorekeeper', 'storePhotos'); // multiple
 });
 
 // Auto-format CNIC input (12345-1234567-1)

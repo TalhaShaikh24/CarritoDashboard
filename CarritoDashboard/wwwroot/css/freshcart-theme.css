@@ -551,6 +551,26 @@ body {
     border-radius: 12px !important;
 }
 
+.form-group input[type="text"]:disabled,
+.form-group input[type="email"]:disabled,
+.form-group input[type="password"]:disabled,
+.form-group input[type="tel"]:disabled,
+.form-group input[type="number"]:disabled,
+.form-group input[type="date"]:disabled,
+.form-group input:disabled,
+.form-group select:disabled,
+.form-group textarea:disabled,
+.form-control:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled {
+    background-color: #f1f5f9 !important;
+    color: #64748b !important;
+    border-color: #e2e8f0 !important;
+    cursor: not-allowed !important;
+    opacity: 0.85 !important;
+}
+
 .form-group textarea {
     height: auto !important;
     min-height: 84px;

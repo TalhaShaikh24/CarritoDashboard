@@ -109,6 +109,8 @@ const AuthHelper = (function () {
                 '/supplier', '/supplier/index',
                 '/purchaseorder', '/purchaseorder/index',
                 '/taxrate', '/taxrate/index',
+                '/storeemployee', '/storeemployee/index',
+                '/storerider', '/storerider/index',
                 '/inventorytransaction', '/inventorytransaction/index',
                 '/order', '/order/index'
             ];
@@ -120,6 +122,17 @@ const AuthHelper = (function () {
             }
 
             ensureStorekeeperDetails();
+        } else {
+            const path = window.location.pathname.toLowerCase().replace(/\/$/, '') || '/';
+            const storekeeperOnlyPaths = [
+                '/storeemployee', '/storeemployee/index',
+                '/storerider', '/storerider/index'
+            ];
+            if (storekeeperOnlyPaths.includes(path)) {
+                sessionStorage.setItem('accessDeniedNotice', 'Only Storekeepers have access to this page.');
+                window.location.replace('/Home/Index');
+                return;
+            }
         }
 
         // Show access denied notice if redirected

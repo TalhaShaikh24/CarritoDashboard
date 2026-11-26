@@ -134,7 +134,7 @@ function executeAjaxRequest({
             const statusCode = xhr.status;
             const successMsg = response?.responseMsg || "Operation completed successfully.";
 
-            if (showMessage) {
+            if (showMessage && upperMethod !== 'GET') {
                 showNotification(successMsg, "success", statusCode);
             }
 
@@ -190,6 +190,7 @@ function executeAjaxRequest({
                             errorMsg = errorItems.length > 0 
                                 ? errorItems.map(msg => `<div class="error-item">• ${msg}</div>`).join('')
                                 : (parsed.title || "Validation error occurred.");
+                            showNotification(errorMsg, "error");
                         } else {
                             errorMsg = parsed.responseMsg || parsed.message || parsed.error || parsed.title || xhr.responseText;
                         }
@@ -204,6 +205,11 @@ function executeAjaxRequest({
             }
 
             // Handle 401 Unauthorized
+            if (statusCode === 400) {
+                showNotification(errorMsg, "error");
+                return;
+            }
+            // Handle 401 Unauthorized
             if (statusCode === 401) {
                 showNotification("Session expired or unauthorized. Redirecting to login...", "warning");
                 localStorage.removeItem('jwtToken');
@@ -216,23 +222,24 @@ function executeAjaxRequest({
             }
 
             // Trigger global popup if status is 500
-            if (statusCode === 500) {
-                if (showErrorModal) {
-                    $.showCustomPopup({
-                        title: "Server Error (500)",
-                        iconClass: "fas fa-exclamation-triangle",
-                        message: `
-                        <p>Something went wrong on the server.</p>
-                        <p>Please try again later or contact support at 
-                            <a href="mailto:support@carrito.com" class="support-link">
-                                support@carrito.com
-                            </a>
-                        </p>`
-                    });
-                } else if (showMessage && !hasCustomOnError) {
-                    showNotification(errorMsg, "error", statusCode);
-                }
-            } else if (showMessage && !hasCustomOnError) { 
+            //if (statusCode === 500) {
+            //    if (showErrorModal) {
+            //        $.showCustomPopup({
+            //            title: "Server Error (500)",
+            //            iconClass: "fas fa-exclamation-triangle",
+            //            message: `
+            //            <p>Something went wrong on the server.</p>
+            //            <p>Please try again later or contact support at 
+            //                <a href="mailto:support@carrito.com" class="support-link">
+            //                    support@carrito.com
+            //                </a>
+            //            </p>`
+            //        });
+            //    } else if (showMessage && !hasCustomOnError) {
+            //        showNotification(errorMsg, "error", statusCode);
+            //    }
+            //} 
+                if (showMessage && !hasCustomOnError) { 
                 showNotification(errorMsg, "error", statusCode);
             }
             if (hasCustomOnError && typeof onError === 'function') {

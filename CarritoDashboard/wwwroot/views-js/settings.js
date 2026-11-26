@@ -114,7 +114,7 @@ function formatKeyName(key) {
 function renderSimpleInput(key, value) {
     return `
         <div class="form-group">
-            <label>Value <span class="required">*</span></label>
+            <label>Value</label>
             <textarea class="form-control" id="input-${key}" rows="4" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:5px;">${value || ''}</textarea>
         </div>
     `;
@@ -126,7 +126,7 @@ function renderDynamicTable(key, jsonArray) {
     const columns = Object.keys(jsonArray[0]);
 
     let thead = '<thead><tr>';
-    columns.forEach(col => thead += `<th>${formatKeyName(col).toUpperCase()} <span class="required">*</span></th>`);
+    columns.forEach(col => thead += `<th>${formatKeyName(col).toUpperCase()}</th>`);
     thead += '<th style="width:50px;"></th></tr></thead>';
 
     let tbody = `<tbody id="tbody-${key}">`;
@@ -245,11 +245,6 @@ function saveSetting(key) {
     ajaxRequest({
         url: url,
         method: 'PUT',
-        showMessage: true,
-        onError: (xhr) => {
-            $('#popup-overlay').remove();
-            const msg = xhr.responseJSON?.responseMsg || "Failed to update setting.";
-            showNotification(msg, "error");
-        }
+        showMessage: true
     });
 }

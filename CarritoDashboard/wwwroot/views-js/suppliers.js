@@ -266,16 +266,10 @@ function addNewSupplier() {
         onSuccess: (response) => {
             if (response.status === 201 || response.status === 200) {
                 $.dynamicModal.close();
-                showNotification(`Supplier "${name}" created successfully!`, "success");
                 if (suppliersTable) {
                     suppliersTable.ajax.reload(null, false);
                 }
             }
-        },
-        onError: (xhr) => {
-            $('#popup-overlay').remove();
-            const msg = xhr.responseJSON?.responseMsg || "Failed to create supplier.";
-            showNotification(msg, "error");
         }
     });
 }
@@ -290,7 +284,7 @@ $(document).on('click', '#suppliersTable .action-btn.edit', function () {
     const editFormHtml = `
         <form id="frmEditSupplier">
             <div class="form-group">
-                <label>Supplier Name <span style="color: red;">*</span></label>
+                <label>Supplier Name</label>
                 <input type="text" id="editSupName" value="${escapeHtml(sup.name || '')}" placeholder="Enter Supplier Name" required>
             </div>
             <div class="form-group" style="margin-top: 15px;">
@@ -354,16 +348,10 @@ function updateSupplier(id) {
         onSuccess: (response) => {
             if (response.status === 200) {
                 $.dynamicModal.close();
-                showNotification("Supplier updated successfully!", "success");
                 if (suppliersTable) {
                     suppliersTable.ajax.reload(null, false);
                 }
             }
-        },
-        onError: (xhr) => {
-            $('#popup-overlay').remove();
-            const msg = xhr.responseJSON?.responseMsg || "Failed to update supplier.";
-            showNotification(msg, "error");
         }
     });
 }

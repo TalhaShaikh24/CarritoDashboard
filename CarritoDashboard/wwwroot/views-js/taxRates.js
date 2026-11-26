@@ -119,11 +119,13 @@ function initializeDataTable() {
                 return;
             }
 
+            let cbCalled = false;
             ajaxRequest({
                 url: `${baseApiUrl}/api/TaxRate/${storekeeperId}`,
                 method: 'GET',
                 showMessage: false,
                 onSuccess: function (response) {
+                    cbCalled = true;
                     if (response && response.status === 200 && response.data) {
                         const items = Array.isArray(response.data) ? response.data : (response.data.items || []);
                         taxRatesCache = {};
@@ -135,8 +137,8 @@ function initializeDataTable() {
                         callback({ data: [] });
                     }
                 },
-                onError: function () {
-                    callback({ data: [] });
+                onComplete: function () {
+                    if (!cbCalled) callback({ data: [] });
                 }
             });
         },
@@ -244,16 +246,10 @@ function addNewTaxRate() {
         onSuccess: (response) => {
             if (response.status === 200 || response.status === 201) {
                 $.dynamicModal.close();
-                showNotification(`Tax rate "${name}" created successfully!`, "success");
                 if (taxRatesTable) {
                     taxRatesTable.ajax.reload(null, false);
                 }
             }
-        },
-        onError: (xhr) => {
-            $('#popup-overlay').remove();
-            const msg = xhr.responseJSON?.responseMsg || "Failed to create tax rate.";
-            showNotification(msg, "error");
         }
     });
 }
@@ -268,11 +264,11 @@ $(document).on('click', '#taxRatesTable .action-btn.edit', function () {
     const editFormHtml = `
         <form id="frmEditTaxRate">
             <div class="form-group">
-                <label>Tax Name <span style="color: red;">*</span></label>
+                <label>Tax Name</label>
                 <input type="text" id="editTaxName" value="${escapeHtml(tax.name || '')}" placeholder="e.g. GST, VAT" required>
             </div>
             <div class="form-group" style="margin-top: 15px;">
-                <label>Rate (%) <span style="color: red;">*</span></label>
+                <label>Rate (%)</label>
                 <input type="number" id="editTaxRateValue" step="0.01" min="0" max="100" value="${tax.rate !== undefined ? tax.rate : ''}" placeholder="e.g. 5, 10, 16.5" required>
             </div>
         </form>
@@ -326,16 +322,10 @@ function updateTaxRate(id) {
         onSuccess: (response) => {
             if (response.status === 200) {
                 $.dynamicModal.close();
-                showNotification("Tax rate updated successfully!", "success");
                 if (taxRatesTable) {
                     taxRatesTable.ajax.reload(null, false);
                 }
             }
-        },
-        onError: (xhr) => {
-            $('#popup-overlay').remove();
-            const msg = xhr.responseJSON?.responseMsg || "Failed to update tax rate.";
-            showNotification(msg, "error");
         }
     });
 }

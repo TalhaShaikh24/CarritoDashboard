@@ -112,11 +112,13 @@ $(document).ready(function () {
 // -----------------------------------------------------------------------------
 function loadCoupons() {
     return new Promise((resolve) => {
+        let settled = false;
         ajaxRequest({
             url: `${baseApiUrl}/api/Coupon?PageNumber=1&PageSize=100`,
             method: 'GET',
             showMessage: false,
             onSuccess: (response) => {
+                settled = true;
                 if (response && response.status === 200 && response.data) {
                     couponsList = response.data.items || [];
                     updateMetrics();
@@ -128,14 +130,13 @@ function loadCoupons() {
                 }
                 resolve();
             },
-            onError: (xhr) => {
-                console.warn("Failed to fetch coupons from API:", xhr);
-                const errMsg = xhr.responseJSON?.responseMsg || "Could not connect to API at " + baseApiUrl;
-                showNotification(errMsg, "error");
-                couponsList = [];
-                updateMetrics();
-                renderCoupons();
-                resolve();
+            onComplete: () => {
+                if (!settled) {
+                    couponsList = [];
+                    updateMetrics();
+                    renderCoupons();
+                    resolve();
+                }
             }
         });
     });
@@ -524,7 +525,7 @@ function openCreateCouponModal() {
         selectedType = 1;
         $('#btnDiscTypePercent').addClass('active');
         $('#btnDiscTypeAmount').removeClass('active');
-        $('#lblDiscountValue').html('Discount Percentage (%) <span class="text-danger">*</span>');
+        $('#lblDiscountValue').html('Discount Percentage (%)');
         $('#modalDiscountValue').attr('placeholder', 'e.g. 20 (for 20% off)').attr('max', '100');
         $('#groupMaxDiscount').show();
     });
@@ -533,7 +534,7 @@ function openCreateCouponModal() {
         selectedType = 2;
         $('#btnDiscTypeAmount').addClass('active');
         $('#btnDiscTypePercent').removeClass('active');
-        $('#lblDiscountValue').html('Flat Discount Amount (Rs.) <span class="text-danger">*</span>');
+        $('#lblDiscountValue').html('Flat Discount Amount (Rs.)');
         $('#modalDiscountValue').attr('placeholder', 'e.g. 250 (for Rs. 250 off)').removeAttr('max');
         $('#groupMaxDiscount').hide();
     });
@@ -627,14 +628,8 @@ function submitCreateCoupon() {
         onSuccess: (res) => {
             if (res && res.status === 200) {
                 $.dynamicModal.close();
-                showNotification(`Coupon "${code}" created successfully!`, "success");
                 loadCoupons();
             }
-        },
-        onError: (xhr) => {
-            $('#popup-overlay').remove();
-            const msg = xhr.responseJSON?.responseMsg || "Failed to create coupon.";
-            showNotification(msg, "error");
         }
     });
 }
@@ -677,13 +672,13 @@ function openEditCouponModal(coupon) {
     if (isPercentage) {
         $('#btnDiscTypePercent').addClass('active');
         $('#btnDiscTypeAmount').removeClass('active');
-        $('#lblDiscountValue').html('Discount Percentage (%) <span class="text-danger">*</span>');
+        $('#lblDiscountValue').html('Discount Percentage (%)');
         $('#modalDiscountValue').val(existingVal).attr('placeholder', 'e.g. 20').attr('max', '100');
         $('#groupMaxDiscount').show();
     } else {
         $('#btnDiscTypeAmount').addClass('active');
         $('#btnDiscTypePercent').removeClass('active');
-        $('#lblDiscountValue').html('Flat Discount Amount (Rs.) <span class="text-danger">*</span>');
+        $('#lblDiscountValue').html('Flat Discount Amount (Rs.)');
         $('#modalDiscountValue').val(existingVal).attr('placeholder', 'e.g. 250').removeAttr('max');
         $('#groupMaxDiscount').hide();
     }
@@ -691,7 +686,7 @@ function openEditCouponModal(coupon) {
     $('#btnDiscTypePercent').on('click', function () {
         $('#btnDiscTypePercent').addClass('active');
         $('#btnDiscTypeAmount').removeClass('active');
-        $('#lblDiscountValue').html('Discount Percentage (%) <span class="text-danger">*</span>');
+        $('#lblDiscountValue').html('Discount Percentage (%)');
         $('#modalDiscountValue').attr('placeholder', 'e.g. 20').attr('max', '100');
         $('#groupMaxDiscount').show();
     });
@@ -699,7 +694,7 @@ function openEditCouponModal(coupon) {
     $('#btnDiscTypeAmount').on('click', function () {
         $('#btnDiscTypeAmount').addClass('active');
         $('#btnDiscTypePercent').removeClass('active');
-        $('#lblDiscountValue').html('Flat Discount Amount (Rs.) <span class="text-danger">*</span>');
+        $('#lblDiscountValue').html('Flat Discount Amount (Rs.)');
         $('#modalDiscountValue').attr('placeholder', 'e.g. 250').removeAttr('max');
         $('#groupMaxDiscount').hide();
     });
@@ -805,14 +800,8 @@ function submitUpdateCoupon(couponId) {
         onSuccess: (res) => {
             if (res && res.status === 200) {
                 $.dynamicModal.close();
-                showNotification("Coupon updated successfully!", "success");
                 loadCoupons();
             }
-        },
-        onError: (xhr) => {
-            $('#popup-overlay').remove();
-            const msg = xhr.responseJSON?.responseMsg || "Failed to update coupon.";
-            showNotification(msg, "error");
         }
     });
 }

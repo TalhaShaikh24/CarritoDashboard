@@ -1,4 +1,4 @@
-﻿<link href="~/css/file-uploader.css" rel="stylesheet" />
+<link href="~/css/file-uploader.css" rel="stylesheet" />
 
 <div class="module" id="module-customers">
     <div class="module-header">
@@ -8,16 +8,6 @@
         </div>
 
         <div class="module-header-right">
-            <div class="header-actions">
-                <button id="myDatePicker" class="datepicker-trigger">
-                    <i style="width: 18px;" data-lucide="calendar"></i>
-                    <span class="date-text">Select Date Range</span>
-                </button>
-                <button id="btnAddNewCustomer" class="btn-primary">
-                    <i style="width: 18px;" data-lucide="plus"></i>
-                    Add Customer
-                </button>
-            </div>
         </div>
 
     </div>
@@ -46,15 +36,15 @@
 <template id="customerFormTemplate">
     <form id="frmAddNewCustomer">
         <div class="form-group">
-            <label>Full Name <span style="color: red;">*</span></label>
+            <label>Full Name</label>
             <input type="text" id="customerFullName" placeholder="Muhammad Ali" required>
         </div>
         <div class="form-group">
-            <label>Username <span style="color: red;">*</span></label>
+            <label>Username</label>
             <input type="text" id="customerUsername" placeholder="muhammadali123" required>
         </div>
         <div class="form-group">
-            <label>Password <span style="color: red;">*</span></label>
+            <label>Password</label>
             <input type="password" id="customerPassword" placeholder="Strong password" required>
         </div>
         <div class="form-group">
@@ -62,7 +52,7 @@
             <input type="email" id="customerEmail" placeholder="example@domain.com">
         </div>
         <div class="form-group">
-            <label>Phone <span style="color: red;">*</span></label>
+            <label>Phone</label>
             <input type="tel" id="customerPhone" placeholder="+92 300 1234567" required>
         </div>
 

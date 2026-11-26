@@ -134,11 +134,13 @@ $(document).ready(() => {
         }
 
         return new Promise((resolve, reject) => {
+            let settled = false;
             ajaxRequest({
                 url: `${baseApiUrl}/api/Rider/${riderId}`,
                 method: 'GET',
                 showMessage: false,
                 onSuccess: response => {
+                    settled = true;
                     if (response.status === 200 && response.data) {
                         riderDetailsCache[riderId] = response.data;
                         resolve(response.data);
@@ -146,7 +148,9 @@ $(document).ready(() => {
                         reject();
                     }
                 },
-                onError: () => reject()
+                onComplete: () => {
+                    if (!settled) reject();
+                }
             });
         });
     }
@@ -160,12 +164,19 @@ $(document).ready(() => {
 
             const editFormHtml = `
                 <form id="frmEditRider">
-                    <div class="form-group"><label>Full Name <span style="color: red;">*</span></label><input type="text" id="editRiderFullName" value="${r.fullName || ''}" required placeholder="Enter Full Name"></div>
+                    <div class="form-group"><label>Full Name</label><input type="text" id="editRiderFullName" value="${r.fullName || ''}" required placeholder="Enter Full Name"></div>
                     <div class="form-group"><label>Email</label><input type="email" id="editRiderEmail" value="${r.email || ''}" placeholder="Enter Email"></div>
-                    <div class="form-group"><label>Phone <span style="color: red;">*</span></label><input type="tel" id="editRiderPhone" value="${r.phone || ''}" required placeholder="Enter Phone"></div>
+                    <div class="form-group"><label>Phone</label><input type="tel" id="editRiderPhone" value="${r.phone || ''}" disabled></div>
                     <div class="form-group"><label>Bike Plate Number</label><input type="text" id="editRiderBikePlate" value="${r.bikePlateNumber || ''}" placeholder="Enter Bike Plate Number"></div>
                     <div class="form-group"><label>Bike Model</label><input type="text" id="editRiderBikeModel" value="${r.bikeModel || ''}" placeholder="Enter Bike Model"></div>
                     <div class="form-group"><label>Driving License No</label><input type="text" id="editRiderDrivingLicense" value="${r.drivingLicenseNo || ''}" placeholder="Enter Driving License No"></div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="editRiderIsActive" class="form-control">
+                            <option value="true" ${r.isActive !== 0 && r.isActive !== false ? 'selected' : ''}>Active</option>
+                            <option value="false" ${r.isActive === 0 || r.isActive === false ? 'selected' : ''}>Inactive</option>
+                        </select>
+                    </div>
 
                     <hr style="margin: 20px 0;">
                     
@@ -217,8 +228,7 @@ $(document).ready(() => {
 
         formData.append('FullName', $('#editRiderFullName').val().trim());
         formData.append('Email', $('#editRiderEmail').val().trim() || '');
-        formData.append('Phone', $('#editRiderPhone').val().trim());
-        formData.append('IsActive', true);
+        formData.append('IsActive', $('#editRiderIsActive').val());
         formData.append('BikePlateNumber', $('#editRiderBikePlate').val().trim());
         formData.append('BikeModel', $('#editRiderBikeModel').val().trim());
         formData.append('DrivingLicenseNo', $('#editRiderDrivingLicense').val().trim());
@@ -228,8 +238,8 @@ $(document).ready(() => {
         if (files.nicBack) formData.append('NICBackPhoto', files.nicBack);
         if (files.bike) formData.append('BikePhoto', files.bike);
 
-        if (!$('#editRiderFullName').val() || !$('#editRiderPhone').val()) {
-            showNotification("Full Name and Phone are required", "error");
+        if (!$('#editRiderFullName').val()) {
+            showNotification("Full Name is required", "error");
             return;
         }
 
@@ -246,102 +256,9 @@ $(document).ready(() => {
                     delete riderDetailsCache[riderId];
                     ridersTable.ajax.reload(null, false);
                 }
-            },
-            onError: function (xhr) {
-                $('#popup-overlay').remove();
-                const msg = xhr.responseJSON?.responseMsg || "Failed to update rider.";
-                showNotification(msg, "error");
             }
         });
     }
-
-    function addNewRider() {
-        const formData = new FormData();
-        const files = selectedFiles.newRider;
-
-        const requiredFields = {
-            fullName: $('#riderFullName').val().trim(),
-            username: $('#riderUsername').val().trim(),
-            password: $('#riderPassword').val(),
-            phone: $('#riderPhone').val().trim(),
-            nic: $('#riderNIC').val().trim(),
-            drivingLicense: $('#riderDrivingLicense').val().trim(),
-            bikePlate: $('#riderBikePlate').val().trim(),
-            bikeModel: $('#riderBikeModel').val().trim()
-        };
-
-        for (const [key, value] of Object.entries(requiredFields)) {
-            if (!value) {
-                showNotification(`Please fill all required text fields (${key})`, "error");
-                return;
-            }
-        }
-
-        // Sanitize & validate Phone
-        let phone = requiredFields.phone.replace(/[\s-]/g, '');
-        if (phone.startsWith('+92')) phone = '0' + phone.substring(3);
-        else if (phone.startsWith('92') && phone.length === 12) phone = '0' + phone.substring(2);
-
-        if (!/^03\d{9}$/.test(phone)) {
-            showNotification("Invalid phone number. Format: 03001234567 (11 digits)", "error");
-            return;
-        }
-
-        // Sanitize & validate NIC
-        let nic = requiredFields.nic.trim();
-        const digitsOnly = nic.replace(/\D/g, '');
-        if (digitsOnly.length === 13 && !nic.includes('-')) {
-            nic = `${digitsOnly.substring(0, 5)}-${digitsOnly.substring(5, 12)}-${digitsOnly.substring(12, 13)}`;
-        }
-
-        if (!/^\d{5}-\d{7}-\d{1}$/.test(nic)) {
-            showNotification("Invalid CNIC. Format: 12345-1234567-1", "error");
-            return;
-        }
-
-        if (!files.nicFront || !files.nicBack || !files.bike) {
-            showNotification("Please upload NIC (Front/Back) and Bike photos", "error");
-            return;
-        }
-
-        formData.append('RoleId', 3);
-        formData.append('FullName', requiredFields.fullName);
-        formData.append('Username', requiredFields.username);
-        formData.append('Password', requiredFields.password);
-        formData.append('Phone', phone);
-        formData.append('Email', $('#riderEmail').val().trim() || '');
-        formData.append('IsActive', true);
-        formData.append('NIC', nic);
-        formData.append('DrivingLicenseNo', requiredFields.drivingLicense);
-        formData.append('BikePlateNumber', requiredFields.bikePlate);
-        formData.append('BikeModel', requiredFields.bikeModel);
-
-        if (files.profile) formData.append('ProfilePhoto', files.profile);
-        formData.append('NICFrontPhoto', files.nicFront);
-        formData.append('NICBackPhoto', files.nicBack);
-        formData.append('BikePhoto', files.bike);
-
-        showNotification("Creating rider...", "info");
-
-        ajaxRequest({
-            url: baseApiUrl + '/api/Rider',
-            method: 'POST',
-            data: formData,
-            showMessage: true,
-            onSuccess: (response) => {
-                if (response.status === 200 || response.statusCode === 200) {
-                    $.dynamicModal.close();
-                    ridersTable.ajax.reload(null, false);
-                }
-            },
-            onError: (xhr) => {
-                $('#popup-overlay').remove();
-                const msg = xhr.responseJSON?.responseMsg || "Failed to create rider.";
-                showNotification(msg, "error");
-            }
-        });
-    }
-
 
     // Button Clicks Functions
     $(document).on('click', '.action-btn.view[data-type="rider"]', function () {
@@ -349,76 +266,100 @@ $(document).ready(() => {
 
         getRiderDetails(riderId).then(riderData => {
             const r = riderData;
-            const photoUrl = (path) => path ? baseApiUrl + "/" + path : null;
+            const photoUrl = path => path ? (path.startsWith('http') ? path : `${baseApiUrl}/${path}`) : null;
+            const active = (r.status === 1 || r.status === '1' || r.status === true);
+            const initials = (r.fullName || 'R').split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+            const esc = str => str ? String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') : '';
+            const dateFormatted = r.createdAt ? new Date(r.createdAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '-';
+            const updatedFormatted = r.updatedAt ? new Date(r.updatedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Never';
+            const avatarSrc = photoUrl(r.profilePhotoFilePath);
+
+            const avatarHtml = avatarSrc
+                ? `<img src="${avatarSrc}" alt="${esc(r.fullName)}" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 2px solid #e2e8f0; flex-shrink: 0;">`
+                : `<div style="width: 50px; height: 50px; border-radius: 50%; background: #16a34a; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; flex-shrink: 0;">${initials}</div>`;
+
+            function renderDocThumb(path, label) {
+                const fullUrl = photoUrl(path);
+                if (!fullUrl) return `<div style="color:#94a3b8; font-size:12px;">No ${label}</div>`;
+                return `
+                    <div>
+                        <span style="font-size: 11px; color: #64748b; display: block; margin-bottom: 3px;">${label}</span>
+                        <a href="${fullUrl}" target="_blank" style="display: block; border-radius: 6px; overflow: hidden; border: 1px solid #cbd5e1;">
+                            <img src="${fullUrl}" alt="${label}" style="width: 100%; height: 75px; object-fit: cover; display: block;">
+                        </a>
+                    </div>
+                `;
+            }
 
             const detailsHtml = `
-                <div class="user-header">
-                    ${photoUrl(r.profilePhotoFilePath) ?
-                    `<img src="${photoUrl(r.profilePhotoFilePath)}" alt="${r.fullName}" class="user-avatar-large" style="width:80px;height:80px;border-radius:50%;object-fit:cover;">` :
-                    `<div class="user-avatar-large">${r.fullName.charAt(0).toUpperCase()}</div>`
-                }
-                    <div class="user-header-info">
-                        <h3>${r.fullName}</h3>
-                        <p>Rider ${r.status === 1 ? '<span class="status-badge active">Active</span>' : '<span class="status-badge inactive">Inactive</span>'}</p>
+                <div style="padding: 10px 0;">
+                    <div style="display: flex; align-items: center; gap: 14px; background: #f8fafc; padding: 16px; border-radius: 10px; border: 1px solid #e2e8f0; margin-bottom: 20px;">
+                        ${avatarHtml}
+                        <div style="flex: 1; min-width: 0;">
+                            <h3 style="margin: 0 0 4px; color: #0f172a; font-size: 18px; word-break: break-all;">${esc(r.fullName) || 'N/A'}</h3>
+                            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                                <span class="badge" style="background: rgba(16, 185, 129, 0.1); color: #059669; font-weight: 600; padding: 3px 8px; border-radius: 4px; font-size: 12px;">Rider #${r.id || riderId}</span>
+                                <span class="status-badge ${active ? 'active' : 'inactive'}">${active ? 'Active' : 'Inactive'}</span>
+                            </div>
+                        </div>
                     </div>
-                </div>
 
-                <div class="user-detail-item"><i style="width: 18px;" data-lucide="user"></i><div class="detail-content"><span class="detail-label">Username</span><span class="detail-value">${r.username || 'N/A'}</span></div></div>
-                <div class="user-detail-item"><i style="width: 18px;" data-lucide="mail"></i><div class="detail-content"><span class="detail-label">Email</span><span class="detail-value">${r.email || 'Not provided'}</span></div></div>
-                <div class="user-detail-item"><i style="width: 18px;" data-lucide="phone"></i><div class="detail-content"><span class="detail-label">Phone</span><span class="detail-value">${r.phone}</span></div></div>
-                <div class="user-detail-item"><i style="width: 18px;" data-lucide="id-card"></i><div class="detail-content"><span class="detail-label">NIC</span><span class="detail-value">${r.nic || 'N/A'}</span></div></div>
-                <div class="user-detail-item"><i style="width: 18px;" data-lucide="bike"></i><div class="detail-content"><span class="detail-label">Bike Plate</span><span class="detail-value">${r.bikePlateNumber || 'N/A'}</span></div></div>
-                <div class="user-detail-item"><i style="width: 18px;" data-lucide="calendar"></i><div class="detail-content"><span class="detail-label">Created At</span><span class="detail-value">${new Date(r.createdAt).toLocaleString()}</span></div></div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; font-size: 13px; margin-bottom: 18px;">
+                        <div style="background: #ffffff; padding: 12px; border-radius: 8px; border: 1px solid #f1f5f9;">
+                            <span style="color: #64748b; display: block; font-size: 12px; margin-bottom: 2px;">Phone Number</span>
+                            <strong style="color: #0f172a;">${esc(r.phone) || '-'}</strong>
+                        </div>
+                        <div style="background: #ffffff; padding: 12px; border-radius: 8px; border: 1px solid #f1f5f9;">
+                            <span style="color: #64748b; display: block; font-size: 12px; margin-bottom: 2px;">Email Address</span>
+                            <strong style="color: #0f172a; word-break: break-all;">${esc(r.email) || 'Not provided'}</strong>
+                        </div>
+                        <div style="background: #ffffff; padding: 12px; border-radius: 8px; border: 1px solid #f1f5f9;">
+                            <span style="color: #64748b; display: block; font-size: 12px; margin-bottom: 2px;">CNIC / NIC No</span>
+                            <strong style="color: #0f172a;">${esc(r.nic) || '-'}</strong>
+                        </div>
+                        <div style="background: #ffffff; padding: 12px; border-radius: 8px; border: 1px solid #f1f5f9;">
+                            <span style="color: #64748b; display: block; font-size: 12px; margin-bottom: 2px;">Driving License</span>
+                            <strong style="color: #0f172a;">${esc(r.drivingLicenseNo) || '-'}</strong>
+                        </div>
+                        <div style="background: #ffffff; padding: 12px; border-radius: 8px; border: 1px solid #f1f5f9;">
+                            <span style="color: #64748b; display: block; font-size: 12px; margin-bottom: 2px;">Bike Plate & Model</span>
+                            <strong style="color: #059669;">${esc(r.bikePlateNumber) || '-'}</strong>${r.bikeModel ? ` <span style="color:#64748b;">(${esc(r.bikeModel)})</span>` : ''}
+                        </div>
+                        <div style="background: #ffffff; padding: 12px; border-radius: 8px; border: 1px solid #f1f5f9;">
+                            <span style="color: #64748b; display: block; font-size: 12px; margin-bottom: 2px;">Created Date</span>
+                            <span style="color: #334155;">${dateFormatted}</span>
+                        </div>
+                        <div style="background: #ffffff; padding: 12px; border-radius: 8px; border: 1px solid #f1f5f9;">
+                            <span style="color: #64748b; display: block; font-size: 12px; margin-bottom: 2px;">Last Updated</span>
+                            <span style="color: #334155;">${updatedFormatted}</span>
+                        </div>
+                    </div>
 
-                <div class="user-detail-section" style="margin-top:20px;">
-                    <h4><i style="width: 18px;" data-lucide="image"></i> Documents</h4>
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;margin-top:10px;">
-                        ${photoUrl(r.profilePhotoFilePath) ? `<div><strong>Profile Photo</strong><br><img src="${photoUrl(r.profilePhotoFilePath)}" style="width:100%;border-radius:8px;margin-top:5px;"></div>` : ''}
-                        ${photoUrl(r.nicFrontPhotoFilePath) ? `<div><strong>NIC Front</strong><br><img src="${photoUrl(r.nicFrontPhotoFilePath)}" style="width:100%;border-radius:8px;margin-top:5px;"></div>` : ''}
-                        ${photoUrl(r.nicBackPhotoFilePath) ? `<div><strong>NIC Back</strong><br><img src="${photoUrl(r.nicBackPhotoFilePath)}" style="width:100%;border-radius:8px;margin-top:5px;"></div>` : ''}
-                        ${photoUrl(r.bikePhotoFilePath) ? `<div><strong>Bike Photo</strong><br><img src="${photoUrl(r.bikePhotoFilePath)}" style="width:100%;border-radius:8px;margin-top:5px;"></div>` : ''}
+                    <div>
+                        <h4 style="font-size: 13px; color: #475569; margin: 0 0 8px;">Documents & Photos</h4>
+                        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;">
+                            ${renderDocThumb(r.bikePhotoFilePath, 'Bike Photo')}
+                            ${renderDocThumb(r.licenseFrontPhotoFilePath, 'License Front')}
+                            ${renderDocThumb(r.nicFrontPhotoFilePath, 'NIC Front')}
+                            ${renderDocThumb(r.nicBackPhotoFilePath, 'NIC Back')}
+                        </div>
                     </div>
                 </div>
             `;
 
             $.dynamicModal({
-                title: "Rider Details",
+                title: `Rider Details - #${r.id || riderId}`,
                 bodyHtml: detailsHtml,
                 buttons: [{ text: "Close", class: "btn-outline", action: "close" }]
             });
 
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
         });
     });
 
     $(document).on('click', '.action-btn.edit[data-type="rider"]', function () {
         const riderId = $(this).data('riderid');
         editRider(riderId);
-    });
-
-    $('#btnAddNewRider').click(function () {
-        const templateContent = $('#riderFormTemplate').html();
-        selectedFiles.newRider = {};
-
-        $.dynamicModal({
-            title: "Add New Rider",
-            bodyHtml: templateContent,
-            buttons: [
-                { text: "Cancel", class: "btn-outline", action: "close" },
-                { text: "Save Rider", class: "btn-primary", action: "save" }
-            ],
-            onButtonClick: function (action) {
-                if (action === "save") {
-                    addNewRider();
-                    return true;
-                }
-            }
-        });
-
-        initUploader('#riderProfilePhoto', 'newRider', 'profile');
-        initUploader('#riderNICFront', 'newRider', 'nicFront');
-        initUploader('#riderNICBack', 'newRider', 'nicBack');
-        initUploader('#riderBikePhoto', 'newRider', 'bike');
     });
 
     initializeDataTable();

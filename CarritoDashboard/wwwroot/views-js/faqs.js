@@ -1,4 +1,4 @@
-﻿let faqsTable;
+let faqsTable;
 
 // Enum Mappings based on your C# Enums
 const FaqType = {
@@ -176,11 +176,11 @@ $(document).ready(() => {
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>Question *</label>
+                    <label>Question</label>
                     <input type="text" id="faqQuestion" class="form-control" required placeholder="Enter Question">
                 </div>
                 <div class="form-group">
-                    <label>Answer *</label>
+                    <label>Answer</label>
                     <textarea id="faqAnswer" class="form-control" rows="4" required placeholder="Enter Answer"></textarea>
                 </div>
             </form>
@@ -230,11 +230,11 @@ $(document).ready(() => {
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>Question *</label>
+                    <label>Question</label>
                     <input type="text" id="faqQuestion" class="form-control" value="${isEdit ? faq.question : ''}" required placeholder="Enter Question">
                 </div>
                 <div class="form-group">
-                    <label>Answer *</label>
+                    <label>Answer</label>
                     <textarea id="faqAnswer" class="form-control" rows="4" required placeholder="Enter Answer">${isEdit ? faq.answer : ''}</textarea>
                 </div>
             </form>`;
@@ -292,11 +292,6 @@ $(document).ready(() => {
                     $.dynamicModal.close();
                     faqsTable.ajax.reload(null, false);
                 }
-            },
-            onError: (xhr) => {
-                $('#popup-overlay').remove();
-                const msg = xhr.responseJSON?.responseMsg || "Failed to save FAQ.";
-                showNotification(msg, "error");
             }
         });
     }
@@ -314,11 +309,6 @@ $(document).ready(() => {
                     $.dynamicModal.close();
                     faqsTable.ajax.reload(null, false);
                 }
-            },
-            onError: (xhr) => {
-                $('#popup-overlay').remove();
-                const msg = xhr.responseJSON?.responseMsg || "Failed to save FAQ.";
-                showNotification(msg, "error");
             }
         });
 
