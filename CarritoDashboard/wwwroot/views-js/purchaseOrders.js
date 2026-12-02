@@ -315,8 +315,6 @@ $(document).on('click', '.btn-view-po', function () {
             const details = (res && res.status === 200 && res.data) ? res.data : po;
             renderPoDetailsModal(details);
         },
-        onComplete: function () {
-            if (!rendered) renderPoDetailsModal(po);
         }
     });
 });
@@ -406,7 +404,6 @@ $('#btnAddNewPO').click(function () {
         <form id="frmCreatePO" style="max-height: calc(92vh - 170px); overflow-y: auto; padding-right: 8px;">
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 14px;">
                 <div class="form-group">
-                    <label>Supplier</label>
                     <select id="createPoSupplier" class="form-control" required>
                         <option value="">Select Supplier</option>
                         ${suppliersCache.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('')}
@@ -757,14 +754,18 @@ function submitCreatePO() {
         url: `${baseApiUrl}/api/PurchaseOrder?storekeeperId=${storekeeperId}`,
         method: 'POST',
         data: formData,
-        showMessage: true,
         onSuccess: function (res) {
             if (res && (res.status === 200 || res.status === 201)) {
                 $.dynamicModal.close();
+                showNotification("Purchase order created successfully!", "success");
                 if (poTable) poTable.ajax.reload(null, false);
             } else {
                 showNotification(res?.responseMsg || "Failed to create purchase order.", "error");
             }
+        },
+        onError: function (xhr) {
+            const msg = xhr.responseJSON?.responseMsg || "Error creating purchase order.";
+            showNotification(msg, "error");
         }
     });
 }
@@ -780,7 +781,6 @@ $(document).on('click', '.btn-edit-po', function () {
     const editHtml = `
         <form id="frmEditPO">
             <div class="form-group" style="margin-bottom: 12px;">
-                <label>Supplier</label>
                 <select id="editPoSupplier" class="form-control" required>
                     ${suppliersCache.map(s => `<option value="${s.id}" ${s.id === po.supplierId ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('')}
                 </select>
@@ -845,14 +845,18 @@ function submitEditPO(poId) {
         url: `${baseApiUrl}/api/PurchaseOrder/${poId}`,
         method: 'PUT',
         data: formData,
-        showMessage: true,
         onSuccess: function (res) {
             if (res && res.status === 200) {
                 $.dynamicModal.close();
+                showNotification("Purchase order updated successfully!", "success");
                 if (poTable) poTable.ajax.reload(null, false);
             } else {
                 showNotification(res?.responseMsg || "Failed to update purchase order.", "error");
             }
+        },
+        onError: function (xhr) {
+            const msg = xhr.responseJSON?.responseMsg || "Error updating purchase order.";
+            showNotification(msg, "error");
         }
     });
 }
@@ -900,14 +904,18 @@ function confirmReceiveGoods(poId) {
         method: 'PUT',
         data: [],
         contentType: 'application/json',
-        showMessage: true,
         onSuccess: function (res) {
             if (res && res.status === 200) {
                 $.dynamicModal.close();
+                showNotification("Goods received and inventory stock updated successfully!", "success");
                 if (poTable) poTable.ajax.reload(null, false);
             } else {
                 showNotification(res?.responseMsg || "Failed to receive goods.", "error");
             }
+        },
+        onError: function (xhr) {
+            const msg = xhr.responseJSON?.responseMsg || "Error processing goods receipt.";
+            showNotification(msg, "error");
         }
     });
 }
@@ -949,7 +957,6 @@ $('#btnImportPO').click(function () {
 
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 14px; background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0;">
             <div class="form-group">
-                <label>Supplier</label>
                 <select id="importPoSupplier" class="form-control" required>
                     <option value="">Select Supplier</option>
                     ${suppliersCache.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('')}
@@ -1525,15 +1532,19 @@ function submitImportPurchaseOrder() {
         url: `${baseApiUrl}/api/PurchaseOrder?storekeeperId=${storekeeperId}`,
         method: 'POST',
         data: formData,
-        showMessage: true,
         onSuccess: function (res) {
             if (res && (res.status === 200 || res.status === 201)) {
                 importPoRows = [];
                 $.dynamicModal.close();
+                showNotification("Purchase order imported and created successfully!", "success");
                 if (poTable) poTable.ajax.reload(null, false);
             } else {
                 showNotification(res?.responseMsg || "Failed to import purchase order.", "error");
             }
+        },
+        onError: function (xhr) {
+            const msg = xhr.responseJSON?.responseMsg || "Error importing purchase order.";
+            showNotification(msg, "error");
         }
     });
 }

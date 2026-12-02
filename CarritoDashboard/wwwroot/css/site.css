@@ -1,33 +1,33 @@
 /* Import Fonts */
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 
 /* CSS Variables */
 :root {
-    --primary: #0f172a;
-    --primary-light: #1e293b;
-    --accent: #4c9b0e;
-    --accent-hover: #46920c;
-    --accent-light: rgba(74, 124, 60, 0.1);
-    --emerald: #10b981;
-    --emerald-hover: #059669;
+    --primary: #173E32;
+    --primary-light: #205243;
+    --accent: #173E32;
+    --accent-hover: #102c23;
+    --accent-light: rgba(199, 217, 200, 0.35);
+    --emerald: #173E32;
+    --emerald-hover: #102c23;
     --danger: #e7000b;
     --danger-hover: #dc2626;
     --warning: #f59e0b;
-    --success: #10b981;
-    --background: #f8fafc;
-    --foreground: #0f172a;
+    --success: #173E32;
+    --background: #f6f9f6;
+    --foreground: #173E32;
     --card: #ffffff;
-    --card-modal: #F9FAFB;
-    --border: #e2e8f0;
-    --muted: #f1f5f9;
-    --muted-foreground: #64748b;
+    --card-modal: #f8fbf8;
+    --border: #C7D9C8;
+    --muted: #eef3ee;
+    --muted-foreground: #52685b;
     --radius: 0.5rem;
 }
 
 
 *::-webkit-scrollbar-track {
-    -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.3);
+    -webkit-box-shadow: inset 0 0 6px rgba(23, 62, 50,0.3);
     border-radius: 10px;
     background-color: #F5F5F5;
 }
@@ -39,7 +39,7 @@
 
 *::-webkit-scrollbar-thumb {
     border-radius: 10px;
-    -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,.3);
+    -webkit-box-shadow: inset 0 0 6px rgba(23, 62, 50,.3);
     background-color: #555;
 }
 
@@ -56,7 +56,7 @@ body {
 }
 
 body {
-    font-family: "Geist", "Geist Fallback";
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background: var(--background);
     color: var(--foreground);
 /* Form Row & Form Group Grid */
@@ -157,7 +157,7 @@ body {
     display: flex;
     flex-direction: column;
     transition: width 0.3s ease;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 1px 3px rgba(23, 62, 50, 0.05);
     overflow: hidden;
 }
 
@@ -166,7 +166,6 @@ body {
     }
 
         .sidebar.collapsed .nav-label,
-        .sidebar.collapsed .logo-icon,
         .sidebar.collapsed .logo-text,
         .sidebar.collapsed .chevron {
             display: none;
@@ -287,7 +286,7 @@ body {
     .nav-item.active {
         background: var(--accent);
         color: white;
-        box-shadow: 0 4px 6px rgba(74, 124, 60, 0.2);
+        box-shadow: 0 4px 6px rgba(23, 62, 50, 0.2);
     }
 
     .nav-item .chevron {
@@ -374,7 +373,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 1px 3px rgba(23, 62, 50, 0.05);
 }
 
 .page-title {
@@ -540,7 +539,7 @@ body {
     border-radius: 8px;
     padding: 24px;
     border: 1px solid var(--border);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 1px 3px rgba(23, 62, 50, 0.05);
 }
 
     .stat-card > div:first-child {
@@ -583,7 +582,7 @@ body {
 }
 
     .stat-trend.up {
-        color: #4c9b0e;
+        color: #173E32;
     }
 
     .stat-trend.down {
@@ -618,7 +617,7 @@ body {
     border-radius: 8px;
     padding: 24px;
     border: 1px solid var(--border);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 1px 3px rgba(23, 62, 50, 0.05);
 }
 
 .chart-header {
@@ -875,7 +874,7 @@ textarea:disabled {
     line-height: 20px;
     text-align: center;
     vertical-align: middle;
-    box-shadow: inset 0px 6px 12px rgba(255, 255, 255, 0.2), inset 0px 1px 1px rgba(255, 255, 255, 0.1), 0px 1px 3px rgba(0, 0, 0, 0.3);
+    box-shadow: inset 0px 6px 12px rgba(255, 255, 255, 0.2), inset 0px 1px 1px rgba(255, 255, 255, 0.1), 0px 1px 3px rgba(23, 62, 50, 0.3);
     padding-left: 30px;
     padding-right: 30px;
     padding-top: 8px;
@@ -897,7 +896,7 @@ textarea:disabled {
         }
 
     .btn-primary.btn-save {
-        background: #4c9b0e;
+        background: #173E32;
     }
 
         .btn-primary.btn-save:hover {
@@ -962,12 +961,12 @@ textarea:disabled {
     background: white;
     border: 1px solid #e5e7eb;
     border-radius: 12px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 1px 3px rgba(23, 62, 50, 0.1);
     transition: all 0.2s ease;
 }
 
     .card:hover {
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        box-shadow: 0 4px 12px rgba(23, 62, 50, 0.15);
     }
 
 .card-header {
@@ -1072,7 +1071,7 @@ span.required{
         background: var(--accent);
         color: white;
         border-color: var(--accent);
-        box-shadow: 0 2px 4px rgba(74, 124, 60, 0.2);
+        box-shadow: 0 2px 4px rgba(23, 62, 50, 0.2);
     }
 
 /* Tables */
@@ -1080,7 +1079,7 @@ span.required{
     background: var(--card);
     border-radius: 12px;
     border: 1px solid var(--border);
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 4px 6px rgba(23, 62, 50, 0.05);
     overflow: visible;
     margin-bottom: 24px;
 }
@@ -1100,7 +1099,7 @@ span.required{
 }
 
     .data-table thead tr {
-        background: linear-gradient(90deg, rgba(74, 124, 60, 0.05), transparent);
+        background: linear-gradient(90deg, rgba(23, 62, 50, 0.05), transparent);
         border-bottom: 1px solid var(--border);
     }
 
@@ -1126,7 +1125,7 @@ span.required{
         }
 
         .data-table tbody tr:hover {
-            background: rgba(74, 124, 60, 0.03);
+            background: rgba(23, 62, 50, 0.03);
         }
 
     .data-table td {
@@ -1170,7 +1169,7 @@ span.required{
         aspect-ratio: 1;
         background: white;
         border-radius: 50%;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        box-shadow: 0 2px 4px rgba(23, 62, 50, 0.2);
         transition: transform 0.2s;
     }
 
@@ -1250,7 +1249,7 @@ span.required{
     border-radius: 999px;
     font-size: 12px;
     font-weight: 600;
-    background: rgba(16, 185, 129, 0.1);
+    background: rgba(23, 62, 50, 0.1);
     color: #10b981;
 }
 
@@ -1315,7 +1314,7 @@ span.required{
         background: var(--accent);
         color: white;
         border-color: var(--accent);
-        box-shadow: 0 2px 4px rgba(74, 124, 60, 0.2);
+        box-shadow: 0 2px 4px rgba(23, 62, 50, 0.2);
     }
 
     .page-btn:disabled {
@@ -1366,7 +1365,7 @@ a.paginate_button.previous, a.paginate_button.next {
     background: var(--accent) !important;
     color: white !important;
     border-color: var(--accent) !important;
-    box-shadow: 0 2px 4px rgba(74, 124, 60, 0.2) !important;
+    box-shadow: 0 2px 4px rgba(23, 62, 50, 0.2) !important;
 }
 
 
@@ -1402,12 +1401,12 @@ a.paginate_button.previous, a.paginate_button.next {
     border-radius: 12px;
     border: 1px solid var(--border);
     padding: 24px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 4px 6px rgba(23, 62, 50, 0.05);
     transition: box-shadow 0.2s;
 }
 
     .role-card:hover {
-        box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+        box-shadow: 0 10px 15px rgba(23, 62, 50, 0.1);
     }
 
 .role-card-header {
@@ -1552,7 +1551,7 @@ a.paginate_button.previous, a.paginate_button.next {
     }
 
     .ticket-item.active {
-        background: rgba(16, 185, 129, 0.1);
+        background: rgba(23, 62, 50, 0.1);
         border-left: 4px solid #10b981;
     }
 
@@ -1714,12 +1713,12 @@ a.paginate_button.previous, a.paginate_button.next {
     border-radius: 12px;
     border: 1px solid var(--border);
     overflow: hidden;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 4px 6px rgba(23, 62, 50, 0.05);
     transition: box-shadow 0.2s;
 }
 
     .offer-card:hover {
-        box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+        box-shadow: 0 10px 15px rgba(23, 62, 50, 0.1);
     }
 
 .offer-header {
@@ -1867,7 +1866,7 @@ a.paginate_button.previous, a.paginate_button.next {
     }
 
     .settings-nav-item.active {
-        background: #4c9b0e;
+        background: #173E32;
         color: white;
     }
 
@@ -1928,8 +1927,8 @@ a.paginate_button.previous, a.paginate_button.next {
         .form-group input:focus,
         .form-group select:focus,
         .form-group textarea:focus {
-            border-color: #4c9b0e;
-            box-shadow: 0 0 0 3px rgba(76, 155, 14, 0.1);
+            border-color: #173E32;
+            box-shadow: 0 0 0 3px rgba(23, 62, 50, 0.1);
         }
 
 .checkbox-list {
@@ -2028,7 +2027,7 @@ label.checkbox-item {
     height: 100%;
     width: 500px;
     background: var(--card-modal);
-    box-shadow: -4px 0 20px rgba(0, 0, 0, 0.15);
+    box-shadow: -4px 0 20px rgba(23, 62, 50, 0.15);
     transform: translateX(100%);
     transition: transform 0.3s ease;
     z-index: 50;
@@ -2051,7 +2050,7 @@ label.checkbox-item {
     height: 92vh;
     border-radius: 20px;
     overflow: hidden;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 24px 60px rgba(23, 62, 50, 0.25);
     transform: translate(calc(-50% + 100vw), -50%);
 }
 
@@ -2214,7 +2213,7 @@ label.checkbox-item {
     padding: 24px;
     max-width: 384px;
     width: 90%;
-    box-shadow: 0 20px 25px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 20px 25px rgba(23, 62, 50, 0.15);
     text-align: center;
 }
 
@@ -2302,7 +2301,7 @@ label.checkbox-item {
     border-radius: 8px;
     padding: 24px;
     border: 1px solid var(--border);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 1px 3px rgba(23, 62, 50, 0.05);
     display: flex;
     flex-direction: column;
 }
@@ -2393,7 +2392,7 @@ label.checkbox-item {
     border: 1px solid #e2e8f0;
     border-radius: 8px;
     padding: 12px 14px;
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 10px 25px -5px rgba(23, 62, 50, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
     display: flex;
     align-items: flex-start;
     gap: 12px;
@@ -2413,7 +2412,7 @@ label.checkbox-item {
 }
 
 .notification-success {
-    border-left: 4px solid var(--primary, #4c9b0e);
+    border-left: 4px solid var(--primary, #173E32);
 }
 
 .notification-error {
@@ -2435,7 +2434,7 @@ label.checkbox-item {
 }
 
 .notification-success i {
-    color: var(--primary, #4c9b0e);
+    color: var(--primary, #173E32);
 }
 
 .notification-error i {
@@ -2895,14 +2894,14 @@ label.checkbox-item {
     background: #dcfce7;
     border-color: #86efac;
     color: #166534;
-    box-shadow: 0 2px 8px rgba(22, 163, 74, 0.15);
+    box-shadow: 0 2px 8px rgba(23, 62, 50, 0.15);
 }
 
 .od-discount-trigger-btn.is-open {
     background: #16a34a;
     border-color: #16a34a;
     color: #ffffff;
-    box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+    box-shadow: 0 4px 12px rgba(23, 62, 50, 0.25);
 }
 
 .od-disc-chevron {
@@ -3384,7 +3383,7 @@ label.checkbox-item {
     background: white;
     border: 1px solid #e5e7eb;
     border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 4px 12px rgba(23, 62, 50, 0.15);
     min-width: 160px;
     z-index: 10;
     display: none;

@@ -92,7 +92,7 @@ function initializeDataTable() {
                 render: d => `<span class="text-muted">${d || 'N/A'}</span>`
             },
             {
-                data: 'status',
+                data: 'isActive',
                 render: function (data) {
                     const isActive = data === 1;
                     return `<span class="status-badge ${isActive ? 'active' : 'inactive'}">${isActive ? 'Active' : 'Inactive'}</span>`;
@@ -103,14 +103,17 @@ function initializeDataTable() {
                 orderable: false,
                 className: 'text-center',
                 render: function (data, type, row) {
+                    const isSk = typeof AuthHelper !== 'undefined' && AuthHelper.isStorekeeper();
+                    const editBtn = isSk ? `
+                                <button class="action-btn edit" data-type="storekeeper" data-id="${row.userId}" data-storekeeperId="${row.id}">
+                                    <i style="width: 18px;" data-lucide="square-pen"></i>
+                                </button>` : '';
                     return `
                             <div class="action-btns">
                                 <button class="action-btn view" data-type="storekeeper" data-id="${row.userId}" data-storekeeperId="${row.id}">
                                     <i style="width: 18px;" data-lucide="eye"></i>
                                 </button>
-                                <button class="action-btn edit" data-type="storekeeper" data-id="${row.userId}" data-storekeeperId="${row.id}">
-                                    <i style="width: 18px;" data-lucide="square-pen"></i>
-                                </button>
+                                ${editBtn}
                             </div>
                         `;
                 }

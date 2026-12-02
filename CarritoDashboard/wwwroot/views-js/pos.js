@@ -35,21 +35,24 @@ const PosApp = (function () {
         return palette[Math.abs(hash) % palette.length];
     }
 
-    const DUMMY_CUSTOMERS = [
-        { id: 0, name: "Walk-in Customer", phone: "N/A", email: "", points: 0, credit: 0, address: "" },
-        { id: 1, name: "Muhammad Talha", phone: "0300-8451299", email: "talha@example.com", points: 480, credit: 25000, address: "DHA Phase 6, Lahore" },
-        { id: 2, name: "Hamza Farooq", phone: "0321-4458921", email: "hamza@example.com", points: 190, credit: 10000, address: "Gulberg III, Lahore" },
-        { id: 3, name: "Ayesha Siddiqui", phone: "0333-7891234", email: "ayesha@example.com", points: 620, credit: 15000, address: "Model Town C-Block, Lahore" },
-        { id: 4, name: "Usman Ghani", phone: "0312-9876543", email: "usman@example.com", points: 85, credit: 5000, address: "Johar Town, Lahore" },
-        { id: 5, name: "Fatima Zahra", phone: "0345-1237890", email: "fatima@example.com", points: 310, credit: 20000, address: "Cantt Officers Colony, Lahore" }
-    ];
+    const WALK_IN_PHONE = "03001122333";
+    let realCustomers = [];
+    let defaultWalkInCustomer = null;
+
+    function isWalkInCustomer(cust) {
+        if (!cust) return true;
+        return String(cust.phone || '').replace(/[\s-]/g, '') === WALK_IN_PHONE;
+    }
 
     // -------------------------------------------------------------------------
     // 2. STATE
     // -------------------------------------------------------------------------
     let cart = [];
-    let selectedCustomer = DUMMY_CUSTOMERS[0];
+    let selectedCustomer = null;
     let orderType = "Walk-in";
+    let loadedOnlineOrder = null;
+    let walkInCartBackup = null;
+    let walkInCustomerBackup = null;
 
     let realProducts = [];
     let productsCache = {};
@@ -143,7 +146,7 @@ const PosApp = (function () {
         updateHeldOrdersBadge();
 
         initStorekeeper().then(() => {
-            return Promise.all([fetchCategories(), fetchTaxRates()]);
+            return Promise.all([fetchCategories(), fetchTaxRates(), fetchCustomers()]);
         }).then(() => {
             fetchInventory();
         });
@@ -584,6 +587,11 @@ const PosApp = (function () {
     // 7. CART MANAGEMENT & CALCULATIONS
     // -------------------------------------------------------------------------
     function addToCart(productId, quantity = 1) {
+        if (orderType === 'Online') {
+            playWarningBeep();
+            if (typeof showNotification === 'function') showNotification("Online orders are read-only. You cannot add new items.", "warning");
+            return;
+        }
         const product = productsCache[productId] || realProducts.find(p => p.id === productId);
         if (!product) return;
 
@@ -610,6 +618,7 @@ const PosApp = (function () {
     }
 
     function updateCartItemQty(productId, newQty) {
+        if (orderType === 'Online') return;
         const item = cart.find(i => i.id === productId);
         if (!item) return;
 
@@ -631,12 +640,22 @@ const PosApp = (function () {
     }
 
     function removeFromCart(productId) {
+        if (orderType === 'Online') return;
         cart = cart.filter(item => item.id !== productId);
         playBeep(440, 0.08);
         updateCartUI();
     }
 
     function clearCart() {
+        if (orderType === 'Online') {
+            loadedOnlineOrder = null;
+            cart = [];
+            $('#posOnlineOrderIdInput').val('');
+            $('#posCurrentOrderNum').text('Online Order');
+            $('#posCurrentCustomerLabel').text('Online Customer');
+            updateCartUI();
+            return;
+        }
         if (cart.length === 0) return;
         if (confirm("Are you sure you want to clear all items in this order?")) {
             cart = [];
@@ -646,6 +665,9 @@ const PosApp = (function () {
     }
 
     function calculateItemLine(item) {
+        if (item && item.onlineLine) {
+            return item.onlineLine;
+        }
         const product = item.product || {};
         const price = parseFloat(product.price) || 0;
         const qty = parseFloat(item.qty) || 0;
@@ -712,6 +734,34 @@ const PosApp = (function () {
     }
 
     function calculateTotals() {
+        if (orderType === 'Online' && loadedOnlineOrder) {
+            const o = loadedOnlineOrder;
+            let itemsCount = 0;
+            cart.forEach(item => { itemsCount += (parseFloat(item.qty) || 0); });
+            const subtotal = Number(o.subtotal ?? o.Subtotal ?? 0);
+            const couponDiscount = Number(o.couponDiscount ?? o.CouponDiscount ?? 0);
+            const discountOnItems = Number(o.discountOnItems ?? o.DiscountOnItems ?? 0);
+            let discountAmount = Number(o.totalDiscount ?? o.TotalDiscount ?? o.discount ?? o.Discount ?? 0);
+            if (discountAmount <= 0 && (couponDiscount > 0 || discountOnItems > 0)) {
+                discountAmount = couponDiscount + discountOnItems;
+            }
+            const taxAmount = Number(o.tax ?? o.Tax ?? 0);
+            const deliveryFee = Number(o.deliveryCharges ?? o.DeliveryCharges ?? 0);
+            const grandTotal = Number(o.grandTotal ?? o.GrandTotal ?? Math.max(0, subtotal - discountAmount + taxAmount + deliveryFee));
+            return {
+                itemsCount,
+                subtotal,
+                itemDiscounts: discountOnItems,
+                orderDiscount: couponDiscount,
+                discountAmount,
+                taxAmount,
+                exclusiveTax: taxAmount,
+                inclusiveTax: 0,
+                deliveryFee,
+                grandTotal
+            };
+        }
+
         let itemsCount = 0;
         let grossSubtotal = 0;
         let totalItemDiscounts = 0;
@@ -729,19 +779,22 @@ const PosApp = (function () {
             totalInclusiveTax += line.inclusiveTax;
         });
 
-        const totalTax = totalExclusiveTax + totalInclusiveTax;
+        const taxAmount = totalExclusiveTax + totalInclusiveTax;
+        const discountAmount = totalItemDiscounts;
+        const exclusiveTax = totalExclusiveTax;
+        const inclusiveTax = totalInclusiveTax;
         const deliveryFee = orderType === 'Delivery' ? DELIVERY_FEE : 0;
-        const grandTotal = Math.max(0, (grossSubtotal - totalItemDiscounts) + totalExclusiveTax + deliveryFee);
+        const grandTotal = Math.max(0, (grossSubtotal - discountAmount) + exclusiveTax + deliveryFee);
 
         return {
             itemsCount,
             subtotal: grossSubtotal,
-            itemDiscounts: totalItemDiscounts,
+            itemDiscounts: discountAmount,
             orderDiscount: 0,
-            discountAmount: totalItemDiscounts,
-            taxAmount: totalTax,
-            exclusiveTax: totalExclusiveTax,
-            inclusiveTax: totalInclusiveTax,
+            discountAmount,
+            taxAmount,
+            exclusiveTax,
+            inclusiveTax,
             deliveryFee,
             grandTotal
         };
@@ -751,6 +804,17 @@ const PosApp = (function () {
         const $container = $('#posCartItemsBody');
         const $empty = $('#posEmptyCart');
         const totals = calculateTotals();
+
+        const isOnlineMode = orderType === 'Online';
+        $('#btnPayActionLabel').text(isOnlineMode ? 'HAND OVER' : 'PAY');
+
+        if (isOnlineMode && !loadedOnlineOrder) {
+            $('#posEmptyTitle').text('Enter an Online Order ID');
+            $('#posEmptyDesc').text('Enter an Order ID above and click Fetch Order to view items and hand over.');
+        } else {
+            $('#posEmptyTitle').text('Your Cart is Empty');
+            $('#posEmptyDesc').text('Click on any product or scan a barcode to add it to this order ticket.');
+        }
 
         if (cart.length === 0) {
             $container.find('.pos-cart-item').remove();
@@ -779,29 +843,43 @@ const PosApp = (function () {
                     }
                 }
 
-                const itemHtml = `
-                    <div class="pos-cart-item" data-id="${item.id}">
-                        ${cartThumbHtml}
-                        <div class="pos-cart-item-details">
-                            <div class="pos-cart-item-name" title="${escapeHtml(item.product.title)}">${escapeHtml(item.product.title)}</div>
-                            <div class="pos-cart-item-meta">
-                                <span>Rs. ${item.product.price.toFixed(2)}</span>
-                                ${line.itemDiscount > 0 ? `<span class="pos-cart-item-discount-tag" title="Discount: -Rs. ${line.itemDiscount.toFixed(2)}">-Rs. ${line.itemDiscount.toFixed(2)}</span>` : ''}
-                                ${taxBadge}
-                            </div>
-                        </div>
-                        <div class="pos-cart-qty-ctrl">
-                            <button type="button" class="pos-qty-btn btn-qty-minus">&minus;</button>
-                            <input type="number" class="pos-qty-input" value="${item.qty}" min="1" max="${item.product.stock}">
-                            <button type="button" class="pos-qty-btn btn-qty-plus">&plus;</button>
-                        </div>
-                        <div class="pos-cart-item-total" title="${line.taxType === 2 && line.exclusiveTax > 0 ? `Subtotal: Rs. ${line.lineSubtotal.toFixed(2)} + Tax: Rs. ${line.exclusiveTax.toFixed(2)}` : ''}">
-                            Rs. ${line.linePayable.toFixed(2)}
-                        </div>
-                        <div class="pos-cart-item-actions">
+                const actionsHtml = isOnlineMode
+                    ? ''
+                    : `<div class="pos-cart-item-actions">
                             <button type="button" class="pos-item-action-btn btn-delete-item" title="Remove">
                                 <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
                             </button>
+                       </div>`;
+
+                const qtyControlHtml = isOnlineMode
+                    ? `<span style="font-size: 12px; font-weight: 700; color: #334155; background: #f1f5f9; padding: 3px 9px; border-radius: 6px;">Qty: ${item.qty}</span>`
+                    : `<div class="pos-cart-qty-ctrl">
+                            <button type="button" class="pos-qty-btn btn-qty-minus">&minus;</button>
+                            <input type="number" class="pos-qty-input" value="${item.qty}" min="1" max="${item.product.stock}">
+                            <button type="button" class="pos-qty-btn btn-qty-plus">&plus;</button>
+                       </div>`;
+
+                const itemHtml = `
+                    <div class="pos-cart-item" data-id="${item.id}">
+                        <div class="pos-cart-item-top">
+                            ${cartThumbHtml}
+                            <div class="pos-cart-item-details">
+                                <div class="pos-cart-item-name" title="${escapeHtml(item.product.title)}">${escapeHtml(item.product.title)}</div>
+                            </div>
+                            ${actionsHtml}
+                        </div>
+                        <div class="pos-cart-item-bottom">
+                            <div class="pos-cart-item-meta" style="margin-top: 0; flex-wrap: wrap;">
+                                <span style="font-weight: 600; color: #475569;">Rs. ${item.product.price.toFixed(2)}</span>
+                                ${line.itemDiscount > 0 ? `<span class="pos-cart-item-discount-tag" title="Discount: -Rs. ${line.itemDiscount.toFixed(2)}">-Rs. ${line.itemDiscount.toFixed(2)}</span>` : ''}
+                                ${taxBadge}
+                            </div>
+                            <div class="pos-cart-item-controls">
+                                ${qtyControlHtml}
+                                <div class="pos-cart-item-total" title="${line.taxType === 2 && line.exclusiveTax > 0 ? `Subtotal: Rs. ${line.lineSubtotal.toFixed(2)} + Tax: Rs. ${line.exclusiveTax.toFixed(2)}` : ''}">
+                                    Rs. ${line.linePayable.toFixed(2)}
+                                </div>
+                            </div>
                         </div>
                     </div>
                 `;
@@ -813,17 +891,19 @@ const PosApp = (function () {
 
         $('#posSummaryItemCount').text(totals.itemsCount);
         $('#posSummarySubtotal').text(`Rs. ${totals.subtotal.toFixed(2)}`);
+
         $('#posSummaryDiscount').text(`- Rs. ${totals.discountAmount.toFixed(2)}`);
+        $('#posSummaryTax').text(`Rs. ${totals.taxAmount.toFixed(2)}`);
 
         if (totals.exclusiveTax > 0 && totals.inclusiveTax > 0) {
-            $('#posSummaryTax').html(`Rs. ${totals.taxAmount.toFixed(2)} <small style="font-size:10px; color:#475569; font-weight:normal;">(+Rs. ${totals.exclusiveTax.toFixed(2)} added)</small>`);
+            $('#posSummaryTaxNote').text(`(+Rs. ${totals.exclusiveTax.toFixed(2)} added)`);
         } else if (totals.inclusiveTax > 0) {
-            $('#posSummaryTax').html(`Rs. ${totals.inclusiveTax.toFixed(2)} <small style="font-size:10px; color:#2563eb; font-weight:normal;">(Included)</small>`);
+            $('#posSummaryTaxNote').text('(Included)');
         } else {
-            $('#posSummaryTax').text(`+ Rs. ${totals.exclusiveTax.toFixed(2)}`);
+            $('#posSummaryTaxNote').text('');
         }
 
-        if (orderType === 'Delivery') {
+        if (totals.deliveryFee > 0 || orderType === 'Delivery') {
             $('#posDeliveryFeeRow').show();
             $('#posSummaryDeliveryFee').text(`Rs. ${totals.deliveryFee.toFixed(2)}`);
         } else {
@@ -840,6 +920,11 @@ const PosApp = (function () {
     // 7. BARCODE SCANNING SIMULATOR
     // -------------------------------------------------------------------------
     function processBarcodeScan(inputCode) {
+        if (orderType === 'Online') {
+            playWarningBeep();
+            if (typeof showNotification === 'function') showNotification("Cannot scan or add items in Online order mode.", "warning");
+            return;
+        }
         const code = inputCode.trim();
         if (!code) return;
 
@@ -912,7 +997,7 @@ const PosApp = (function () {
         if (typeof showNotification === 'function') showNotification(`Order ${currentOrderNum} placed on hold.`, "info");
 
         cart = [];
-        selectCustomer(DUMMY_CUSTOMERS[0]);
+        selectCustomer(defaultWalkInCustomer || realCustomers[0] || null);
         nextOrderSeq++;
         currentOrderNum = `#ORD-${nextOrderSeq}`;
         $('#posCurrentOrderNum').text(currentOrderNum);
@@ -1021,50 +1106,111 @@ const PosApp = (function () {
     // -------------------------------------------------------------------------
     // 9. CUSTOMER SELECTION & QUICK-ADD
     // -------------------------------------------------------------------------
+    function fetchCustomers(search = '') {
+        return new Promise((resolve) => {
+            let settled = false;
+            const params = { PageNumber: 1, PageSize: 200 };
+            if (search && search.trim()) params.Search = search.trim();
+
+            ajaxRequest({
+                url: `${baseApiUrl}/api/Customer`,
+                method: 'GET',
+                data: params,
+                isQuery: true,
+                showMessage: false,
+                onSuccess: (res) => {
+                    settled = true;
+                    const items = (res && res.status === 200 && res.data && Array.isArray(res.data.items))
+                        ? res.data.items
+                        : [];
+                    realCustomers = items.map(c => ({
+                        id: c.id,
+                        userId: c.userId,
+                        name: c.fullName || c.username || `Customer #${c.id}`,
+                        phone: c.phone || 'N/A',
+                        email: c.email || '',
+                        profilePhotoFilePath: c.profilePhotoFilePath || null,
+                        points: c.loyaltyPoints ?? c.points ?? 0,
+                        credit: c.creditLimit ?? c.credit ?? 0,
+                        address: c.address || ''
+                    }));
+
+                    const walkInMatch = realCustomers.find(c => isWalkInCustomer(c));
+                    if (walkInMatch) {
+                        defaultWalkInCustomer = walkInMatch;
+                    } else if (!defaultWalkInCustomer && realCustomers.length > 0) {
+                        defaultWalkInCustomer = realCustomers[0];
+                    }
+
+                    if (!selectedCustomer && defaultWalkInCustomer) {
+                        selectedCustomer = defaultWalkInCustomer;
+                        updateCustomerBadge();
+                    }
+                    resolve(realCustomers);
+                },
+                onComplete: () => {
+                    if (!settled) resolve(realCustomers);
+                }
+            });
+        });
+    }
+
     function selectCustomer(cust) {
-        selectedCustomer = cust;
+        selectedCustomer = cust || defaultWalkInCustomer || null;
         updateCustomerBadge();
         closeModal('customerSelectModal');
         closeModal('newCustomerModal');
     }
 
     function selectWalkInCustomer() {
-        selectCustomer(DUMMY_CUSTOMERS[0]);
+        selectCustomer(defaultWalkInCustomer || realCustomers[0] || null);
     }
 
     function updateCustomerBadge() {
-        $('#posCurrentCustomerLabel').text(selectedCustomer.name);
-        if (selectedCustomer.id === 0) {
-            $('#posCustLoyaltyPill').hide();
-        } else {
-            $('#posCustLoyaltyPill').show();
-            $('#posCustPoints').text(selectedCustomer.points);
-            $('#posCustCredit').text(`Rs. ${Number(selectedCustomer.credit).toLocaleString()}`);
+        if (!selectedCustomer) {
+            $('#posCurrentCustomerLabel').text('Select Customer');
+            return;
         }
+        $('#posCurrentCustomerLabel').text(selectedCustomer.name);
     }
 
     function renderCustomerList(searchTerm = '') {
         const $container = $('#customerListContainer');
         $container.empty();
 
-        const filtered = DUMMY_CUSTOMERS.filter(c => {
+        const filtered = realCustomers.filter(c => {
             if (!searchTerm) return true;
             const t = searchTerm.toLowerCase();
-            return c.name.toLowerCase().includes(t) || c.phone.includes(t) || c.email.toLowerCase().includes(t);
+            return (c.name || '').toLowerCase().includes(t)
+                || (c.phone || '').toLowerCase().includes(t)
+                || (c.email || '').toLowerCase().includes(t);
         });
 
+        if (filtered.length === 0) {
+            $container.html('<div style="text-align: center; padding: 20px; color: var(--pos-muted); font-size: 13px;">No matching customers found.</div>');
+            return;
+        }
+
         filtered.forEach(c => {
-            const isSelected = c.id === selectedCustomer.id;
+            const isSelected = selectedCustomer && c.id === selectedCustomer.id;
+            const isWalkIn = isWalkInCustomer(c);
+            const rawPhoto = (c.profilePhotoFilePath || '').trim();
+            const photo = (rawPhoto && rawPhoto.toLowerCase() !== 'null')
+                ? (rawPhoto.startsWith('http') ? rawPhoto : `${baseApiUrl}/${rawPhoto.replace(/^\/+/, '')}`)
+                : null;
+            const initials = (c.name || 'C').trim().split(/\s+/).filter(Boolean).map(n => n[0]).join('').substring(0, 2).toUpperCase() || 'C';
+            const fallbackHtml = `<div style="width: 38px; height: 38px; border-radius: 50%; background: #e2ece5; display: ${photo ? 'none' : 'flex'}; align-items: center; justify-content: center; font-weight: 700; color: #16241b; flex-shrink: 0;">${escapeHtml(initials)}</div>`;
+            const avatarHtml = photo
+                ? `<img src="${photo}" alt="${escapeHtml(c.name)}" style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1px solid #e2e8f0; flex-shrink: 0;" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='flex';">${fallbackHtml}`
+                : fallbackHtml;
+
             const html = `
                 <div class="pos-product-row" onclick="PosApp.selectCustomerById(${c.id})" style="border-color: ${isSelected ? 'var(--pos-primary)' : 'var(--pos-border)'}; background: ${isSelected ? '#eaf6ee' : '#fff'};">
-                    <div style="width: 38px; height: 38px; border-radius: 50%; background: #e2ece5; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #16241b;">
-                        ${c.name.charAt(0)}
+                    ${avatarHtml}
+                    <div style="flex: 1; min-width: 0;">
+                        <strong style="font-size: 13px; color: var(--pos-dark);">${escapeHtml(c.name)} ${isWalkIn ? '<span style="font-size: 10.5px; color: #0284c7; font-weight: 600;">(Default Walk-in)</span>' : ''}</strong>
+                        <div style="font-size: 11.5px; color: var(--pos-muted);">${escapeHtml(c.phone)} ${c.email ? '&bull; ' + escapeHtml(c.email) : ''}</div>
                     </div>
-                    <div style="flex: 1;">
-                        <strong style="font-size: 13px; color: var(--pos-dark);">${c.name}</strong>
-                        <div style="font-size: 11.5px; color: var(--pos-muted);">${c.phone} ${c.email ? '&bull; ' + c.email : ''}</div>
-                    </div>
-                    ${c.id !== 0 ? `<div style="text-align: right; font-size: 11.5px; color: #0aa64a; font-weight: 700;">${c.points} Pts</div>` : ''}
                 </div>
             `;
             $container.append(html);
@@ -1084,31 +1230,231 @@ const PosApp = (function () {
         }
 
         const newCust = {
-            id: DUMMY_CUSTOMERS.length + 1,
+            id: Date.now(),
             name, phone, email,
-            points: 50,
             credit,
             address
         };
 
-        DUMMY_CUSTOMERS.push(newCust);
+        realCustomers.push(newCust);
         selectCustomer(newCust);
         playBeep(880, 0.08);
 
         if (typeof showNotification === 'function') {
-            showNotification(`Customer "${name}" created and selected! (+50 Welcome Pts)`, "success");
+            showNotification(`Customer "${name}" created and selected!`, "success");
         }
     }
 
     // -------------------------------------------------------------------------
     // 10. PAYMENT & SALE FINALIZATION
     // -------------------------------------------------------------------------
+    function switchOrderType(newType) {
+        if (newType === orderType) return;
+
+        if (newType === 'Online') {
+            walkInCartBackup = cart.slice();
+            walkInCustomerBackup = selectedCustomer;
+
+            orderType = 'Online';
+            cart = [];
+            $('#posOnlineOrderBar').slideDown(140);
+            $('#btnHoldOrder').hide();
+            $('#btnOpenCustomerModal').prop('disabled', true).css('opacity', '0.85');
+
+            if (loadedOnlineOrder) {
+                applyOnlineOrderToCart(loadedOnlineOrder);
+            } else {
+                $('#posCurrentOrderNum').text('Online Order');
+                $('#posCurrentCustomerLabel').text('Online Customer');
+                updateCartUI();
+            }
+            setTimeout(() => $('#posOnlineOrderIdInput').focus(), 160);
+        } else {
+            orderType = 'Walk-in';
+            $('#posOnlineOrderBar').slideUp(140);
+            $('#btnHoldOrder').show();
+            $('#btnOpenCustomerModal').prop('disabled', false).css('opacity', '');
+
+            cart = Array.isArray(walkInCartBackup) ? walkInCartBackup : [];
+            selectedCustomer = walkInCustomerBackup || defaultWalkInCustomer || realCustomers[0] || null;
+            walkInCartBackup = null;
+            walkInCustomerBackup = null;
+
+            $('#posCurrentOrderNum').text(currentOrderNum);
+            updateCustomerBadge();
+            updateCartUI();
+        }
+    }
+
+    function applyOnlineOrderToCart(order) {
+        loadedOnlineOrder = order;
+        const orderId = order.id ?? order.Id;
+        $('#posCurrentOrderNum').text(orderId ? `#ORD-${orderId}` : 'Online Order');
+
+        const custName = order.customerName || order.CustomerName || order.customer?.fullName || order.customer?.name || 'Online Customer';
+        $('#posCurrentCustomerLabel').text(custName);
+
+        const items = order.orderItems || order.OrderItems || [];
+        cart = items.map((it, idx) => {
+            const title = it.title || it.Title || 'Unnamed Item';
+            const price = Number(it.price ?? it.Price ?? 0);
+            const qty = Number(it.quantity ?? it.Quantity ?? 1);
+            const itemDiscount = Number(it.discount ?? it.Discount ?? 0);
+            const taxAmount = Number(it.tax ?? it.Tax ?? 0);
+            const taxRate = Number(it.taxRate ?? it.TaxRate ?? 0);
+            const taxName = (it.taxName ?? it.TaxName ?? 'Tax').trim();
+            const rawTaxType = it.taxType ?? it.TaxType;
+            const taxType = (rawTaxType === 2 || String(rawTaxType).toLowerCase() === 'exclusive') ? 2 : 1;
+            const grossTotal = price * qty;
+            const lineSubtotal = Math.max(0, grossTotal - itemDiscount);
+            let linePayable = Number(it.lineTotal ?? it.LineTotal ?? it.totalPrice ?? it.TotalPrice ?? 0);
+            if (linePayable <= 0 && price > 0) {
+                linePayable = Math.max(0, lineSubtotal + (taxType === 2 ? taxAmount : 0));
+            }
+            const rawPhoto = (it.photoFilePath ?? it.PhotoFilePath ?? '').trim();
+            const image = (rawPhoto && rawPhoto.toLowerCase() !== 'null')
+                ? (rawPhoto.startsWith('http') ? rawPhoto : `${baseApiUrl}/${rawPhoto.replace(/^\/+/, '')}`)
+                : '';
+
+            return {
+                id: it.inventoryItemId ?? it.InventoryItemId ?? it.id ?? (idx + 1),
+                qty: qty,
+                isLocked: true,
+                product: {
+                    id: it.inventoryItemId ?? it.InventoryItemId ?? it.id ?? (idx + 1),
+                    title: title,
+                    price: price,
+                    stock: qty,
+                    image: image
+                },
+                onlineLine: {
+                    price: price,
+                    qty: qty,
+                    grossTotal: grossTotal,
+                    autoStoreDiscount: itemDiscount,
+                    itemDiscount: itemDiscount,
+                    lineSubtotal: lineSubtotal,
+                    taxType: taxType,
+                    taxRate: taxRate,
+                    taxName: taxName,
+                    taxAmount: taxAmount,
+                    exclusiveTax: taxType === 2 ? taxAmount : 0,
+                    inclusiveTax: taxType === 1 ? taxAmount : 0,
+                    linePayable: linePayable
+                }
+            };
+        });
+
+        updateCartUI();
+    }
+
+    function fetchOnlineOrder() {
+        const rawInput = ($('#posOnlineOrderIdInput').val() || '').trim().replace(/^#(?:ORD-)?/i, '');
+        if (!rawInput || !/^\d+$/.test(rawInput)) {
+            if (typeof showNotification === 'function') showNotification("Please enter a valid numeric Order ID.", "warning");
+            $('#posOnlineOrderIdInput').focus();
+            return;
+        }
+
+        const $btn = $('#btnFetchOnlineOrder');
+        const originalText = $btn.text();
+        $btn.prop('disabled', true).text('Fetching...');
+
+        ajaxRequest({
+            url: `${baseApiUrl}/api/Order/${encodeURIComponent(rawInput)}`,
+            method: 'GET',
+            showMessage: false,
+            onSuccess: (res) => {
+                $btn.prop('disabled', false).text(originalText);
+                if (res && res.status === 200 && res.data) {
+                    applyOnlineOrderToCart(res.data);
+                    playBeep(920, 0.08);
+                } else {
+                    loadedOnlineOrder = null;
+                    cart = [];
+                    updateCartUI();
+                    if (typeof showNotification === 'function') showNotification((res && res.responseMsg) || "Order not found.", "error");
+                }
+            },
+            onError: () => {
+                $btn.prop('disabled', false).text(originalText);
+                loadedOnlineOrder = null;
+                cart = [];
+                updateCartUI();
+                if (typeof showNotification === 'function') showNotification("Failed to fetch order details.", "error");
+            }
+        });
+    }
+
+    function getHandOverCode() {
+        let code = '';
+        $('#handOverOtpRow .pos-handover-otp-box').each(function () {
+            code += ($(this).val() || '').trim();
+        });
+        return code;
+    }
+
+    function updateHandOverConfirmState() {
+        const code = getHandOverCode();
+        const needsCashCheck = $('#handOverCashWrap').is(':visible');
+        const cashChecked = !needsCashCheck || $('#chkHandOverCashReceived').is(':checked');
+        $('#btnConfirmHandOver').prop('disabled', !(code.length === 4 && cashChecked));
+    }
+
+    function handleOnlineHandOver() {
+        if (!loadedOnlineOrder) {
+            if (typeof showNotification === 'function') showNotification("Please fetch an Online order first.", "warning");
+            return;
+        }
+        const o = loadedOnlineOrder;
+        const orderId = o.id ?? o.Id ?? 0;
+        const riderName = o.riderName || o.RiderName || o.rider?.fullName || o.rider?.name || 'the rider';
+        const totals = calculateTotals();
+        const payMethod = String(o.paymentMethod ?? o.PaymentMethod ?? '').toLowerCase();
+        const isPaidOnline = Boolean(o.isPaid ?? o.IsPaid) || (payMethod && !payMethod.includes('cash') && !payMethod.includes('cod'));
+
+        if (isPaidOnline) {
+            $('#handOverSubtitle').text(`Ask ${riderName} for the 4-digit pickup code in their rider app. Paid online, so no cash to collect.`);
+            $('#handOverCashWrap').hide();
+        } else {
+            $('#handOverSubtitle').text(`Ask ${riderName} for the 4-digit pickup code in their rider app.`);
+            $('#handOverCashTitle').text(`I've received Rs. ${totals.grandTotal.toFixed(2)} in cash`);
+            $('#handOverCashSub').text(`From ${riderName} \u00B7 Order #${orderId}`);
+            $('#chkHandOverCashReceived').prop('checked', false);
+            $('#handOverCashWrap').show();
+        }
+
+        $('#handOverOtpRow .pos-handover-otp-box').val('');
+        updateHandOverConfirmState();
+        openModal('handOverModal');
+        setTimeout(() => $('#handOverOtpRow .pos-handover-otp-box').first().focus(), 160);
+    }
+
+    function confirmOnlineHandOver() {
+        if (!loadedOnlineOrder) return;
+        const orderId = loadedOnlineOrder.id ?? loadedOnlineOrder.Id;
+        const code = getHandOverCode();
+        if (code.length !== 4) {
+            if (typeof showNotification === 'function') showNotification("Please enter the 4-digit pickup code.", "warning");
+            return;
+        }
+        // TODO: Wire Hand Over API call here when provided
+        if (typeof showNotification === 'function') {
+            showNotification(`Order #${orderId} code (${code}) ready for Hand Over API.`, "info");
+        }
+        closeModal('handOverModal');
+    }
+
     function openPaymentModal() {
+        if (orderType === 'Online') {
+            handleOnlineHandOver();
+            return;
+        }
         if (cart.length === 0) return;
 
         const totals = calculateTotals();
         $('#payModalDueAmount').text(`Rs. ${totals.grandTotal.toFixed(2)}`);
-        $('#payModalCustomerName').text(selectedCustomer.name);
+        $('#payModalCustomerName').text(selectedCustomer?.name || 'Walk-in Customer');
 
         activePaymentMethod = "Cash";
         $('.pos-pay-tab').removeClass('active');
@@ -1119,10 +1465,6 @@ const PosApp = (function () {
         renderQuickCashPresets(totals.grandTotal);
         $('#cashTenderedInput').val(totals.grandTotal.toFixed(2));
         updateCashChangeCalculation(totals.grandTotal, totals.grandTotal);
-
-        $('#splitCashInput').val((totals.grandTotal / 2).toFixed(2));
-        $('#splitCardInput').val((totals.grandTotal / 2).toFixed(2));
-        updateSplitStatus(totals.grandTotal);
 
         $('#orderNoteInput').val('');
 
@@ -1199,106 +1541,123 @@ const PosApp = (function () {
 
     function completeSale() {
         const totals = calculateTotals();
-        let tendered = totals.grandTotal;
-        let change = 0;
-
-        if (activePaymentMethod === 'Cash') {
-            tendered = parseFloat($('#cashTenderedInput').val()) || 0;
-            if (tendered < totals.grandTotal) {
-                alert(`Insufficient amount tendered! Still short of Rs. ${(totals.grandTotal - tendered).toFixed(2)}`);
-                $('#cashTenderedInput').focus();
-                return;
-            }
-            change = tendered - totals.grandTotal;
-        } else if (activePaymentMethod === 'Split') {
-            const cashPart = parseFloat($('#splitCashInput').val()) || 0;
-            const cardPart = parseFloat($('#splitCardInput').val()) || 0;
-            if (Math.abs((cashPart + cardPart) - totals.grandTotal) > 0.5) {
-                alert("Split payment total does not match grand total!");
-                return;
-            }
-            tendered = totals.grandTotal;
+        const storekeeperId = getActiveStorekeeperId();
+        if (!storekeeperId) {
+            showNotification("Storekeeper is not assigned. Cannot create order.", "error");
+            return;
         }
 
-        const now = new Date();
-        const saleRecord = {
-            orderNum: currentOrderNum,
-            date: now.toLocaleDateString(),
-            time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            isoDate: now.toISOString(),
-            cashier: $('#posCashierName').text() || 'Admin',
-            customer: selectedCustomer,
-            orderType: orderType,
-            items: cart.map(item => {
+        const tendered = parseFloat($('#cashTenderedInput').val()) || 0;
+        if (tendered < totals.grandTotal) {
+            showNotification(`Insufficient amount tendered! Still short of Rs. ${(totals.grandTotal - tendered).toFixed(2)}`, "warning");
+            $('#cashTenderedInput').focus();
+            return;
+        }
+        const change = tendered - totals.grandTotal;
+
+        if (!selectedCustomer || !selectedCustomer.id) {
+            if (typeof showNotification === 'function') showNotification("Please select a valid customer.", "error");
+            return;
+        }
+
+        const payload = {
+            customerId: selectedCustomer.id,
+            subtotal: Number(totals.subtotal.toFixed(2)),
+            discountOnItems: Number(totals.itemDiscounts.toFixed(2)),
+            tax: Number(totals.taxAmount.toFixed(2)),
+            grandTotal: Number(totals.grandTotal.toFixed(2)),
+            orderItems: cart.map(item => {
                 const line = calculateItemLine(item);
                 return {
-                    id: item.id,
-                    title: item.product.title,
-                    sku: item.product.sku,
-                    unitPrice: item.product.price,
-                    qty: item.qty,
-                    lineDiscount: line.itemDiscount,
-                    taxType: line.taxType,
-                    taxRate: line.taxRate,
-                    taxName: line.taxName,
-                    taxAmount: line.taxAmount,
-                    exclusiveTax: line.exclusiveTax,
-                    inclusiveTax: line.inclusiveTax,
-                    total: line.linePayable
+                    inventoryItemId: item.id,
+                    price: Number(line.price.toFixed(2)),
+                    quantity: line.qty,
+                    taxRate: Number((line.taxRate || 0).toFixed(2)),
+                    taxName: line.taxName || 'None',
+                    tax: Number(line.taxAmount.toFixed(2)),
+                    lineTotal: Number(line.linePayable.toFixed(2))
                 };
-            }),
-            totals: totals,
-            paymentMethod: activePaymentMethod,
-            tendered: tendered,
-            change: change,
-            note: $('#orderNoteInput').val().trim()
+            })
         };
 
-        shiftData.ordersCount++;
-        if (activePaymentMethod === 'Cash') {
-            shiftData.cashSales += totals.grandTotal;
-        } else if (activePaymentMethod === 'Card') {
-            shiftData.cardSales += totals.grandTotal;
-        } else if (activePaymentMethod === 'DigitalWallet') {
-            shiftData.walletSales += totals.grandTotal;
-        } else if (activePaymentMethod === 'Split') {
-            const cashPart = parseFloat($('#splitCashInput').val()) || 0;
-            const cardPart = parseFloat($('#splitCardInput').val()) || 0;
-            shiftData.cashSales += cashPart;
-            shiftData.cardSales += cardPart;
-        }
+        const $btn = $('#btnFinalizeSale');
+        $btn.prop('disabled', true);
 
-        salesHistory.unshift(saleRecord);
+        ajaxRequest({
+            url: `${baseApiUrl}/api/Order/CreateInStore?storekeeperId=${storekeeperId}`,
+            method: 'POST',
+            data: payload,
+            contentType: 'application/json',
+            showMessage: true,
+            onSuccess: (res) => {
+                if (!res || res.status !== 200) return;
 
-        if (selectedCustomer.id !== 0) {
-            const earnedPoints = Math.floor(totals.grandTotal / 100);
-            selectedCustomer.points += earnedPoints;
-        }
+                const createdOrderId = res.data;
+                const orderNumDisplay = createdOrderId ? `#ORD-${createdOrderId}` : currentOrderNum;
 
-        cart.forEach(item => {
-            const prod = productsCache[item.id] || realProducts.find(p => p.id === item.id);
-            if (prod) prod.stock = Math.max(0, prod.stock - item.qty);
+                const now = new Date();
+                const saleRecord = {
+                    orderNum: orderNumDisplay,
+                    date: now.toLocaleDateString(),
+                    time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                    isoDate: now.toISOString(),
+                    cashier: $('#posCashierName').text() || 'Admin',
+                    customer: selectedCustomer,
+                    orderType: orderType,
+                    items: cart.map(item => {
+                        const line = calculateItemLine(item);
+                        return {
+                            id: item.id,
+                            title: item.product.title,
+                            sku: item.product.sku,
+                            unitPrice: item.product.price,
+                            qty: item.qty,
+                            lineDiscount: line.itemDiscount,
+                            taxType: line.taxType,
+                            taxRate: line.taxRate,
+                            taxName: line.taxName,
+                            taxAmount: line.taxAmount,
+                            exclusiveTax: line.exclusiveTax,
+                            inclusiveTax: line.inclusiveTax,
+                            total: line.linePayable
+                        };
+                    }),
+                    totals: totals,
+                    paymentMethod: orderType === 'Online' ? 'Online' : 'Cash',
+                    tendered: tendered,
+                    change: change,
+                    note: $('#orderNoteInput').val().trim()
+                };
+
+                shiftData.ordersCount++;
+                shiftData.cashSales += totals.grandTotal;
+                salesHistory.unshift(saleRecord);
+
+                cart.forEach(item => {
+                    const prod = productsCache[item.id] || realProducts.find(p => p.id === item.id);
+                    if (prod) prod.stock = Math.max(0, prod.stock - item.qty);
+                });
+
+                savePersistedState();
+                playSuccessChime();
+                closeModal('paymentModal');
+
+                const autoPrint = $('#chkAutoPrintReceipt').is(':checked');
+                if (autoPrint) {
+                    showReceiptModal(saleRecord);
+                } else {
+                    resetForNextOrder();
+                }
+            },
+            onComplete: () => {
+                $btn.prop('disabled', false);
+            }
         });
-
-        savePersistedState();
-        playSuccessChime();
-        closeModal('paymentModal');
-
-        if (typeof showNotification === 'function') {
-            showNotification(`Sale completed successfully! Invoice ${currentOrderNum}`, "success");
-        }
-
-        const autoPrint = $('#chkAutoPrintReceipt').is(':checked');
-        if (autoPrint) {
-            showReceiptModal(saleRecord);
-        } else {
-            resetForNextOrder();
-        }
     }
 
     function resetForNextOrder() {
         cart = [];
-        selectCustomer(DUMMY_CUSTOMERS[0]);
+        selectCustomer(defaultWalkInCustomer || realCustomers[0] || null);
         nextOrderSeq++;
         currentOrderNum = `#ORD-${nextOrderSeq}`;
         $('#posCurrentOrderNum').text(currentOrderNum);
@@ -1326,7 +1685,8 @@ const PosApp = (function () {
             if (it.lineDiscount > 0) metaSub += `<br><small style="color: #16a34a;">-Rs. ${it.lineDiscount.toFixed(2)} off</small>`;
             if (it.taxRate > 0) {
                 const taxLabel = it.taxName || 'Tax';
-                metaSub += `<br><small style="color: #6b7280;">${it.taxType === 2 ? `+${it.taxRate}% ${taxLabel}` : `${it.taxRate}% ${taxLabel} (Incl)`}</small>`;
+                const taxAmt = (it.taxAmount || 0).toFixed(2);
+                metaSub += `<br><small style="color: #6b7280;">${it.taxType === 2 ? `+${it.taxRate}% ${taxLabel} (Rs. ${taxAmt})` : `${it.taxRate}% ${taxLabel} (Rs. ${taxAmt}, Incl)`}</small>`;
             }
             const row = `
                 <tr>
@@ -1571,13 +1931,58 @@ const PosApp = (function () {
         $('.pos-order-type-btn').on('click', function () {
             $('.pos-order-type-btn').removeClass('active');
             $(this).addClass('active');
-            orderType = $(this).data('type');
-            updateCartUI();
+            const selectedType = $(this).data('type');
+            switchOrderType(selectedType);
         });
 
+        $('#btnFetchOnlineOrder').on('click', fetchOnlineOrder);
+        $('#posOnlineOrderIdInput').on('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                fetchOnlineOrder();
+            }
+        });
+
+        $('#handOverOtpRow').on('input', '.pos-handover-otp-box', function () {
+            const val = ($(this).val() || '').replace(/\D/g, '');
+            $(this).val(val.slice(-1));
+            if (val.length > 0) {
+                const $next = $(this).next('.pos-handover-otp-box');
+                if ($next.length) $next.focus();
+            }
+            updateHandOverConfirmState();
+        });
+
+        $('#handOverOtpRow').on('keydown', '.pos-handover-otp-box', function (e) {
+            if (e.key === 'Backspace' && !$(this).val()) {
+                const $prev = $(this).prev('.pos-handover-otp-box');
+                if ($prev.length) $prev.focus().val('');
+                updateHandOverConfirmState();
+            } else if (e.key === 'Enter' && !$('#btnConfirmHandOver').prop('disabled')) {
+                e.preventDefault();
+                confirmOnlineHandOver();
+            }
+        });
+
+        $('#handOverOtpRow').on('paste', '.pos-handover-otp-box', function (e) {
+            const text = (e.originalEvent.clipboardData || window.clipboardData).getData('text') || '';
+            const digits = text.replace(/\D/g, '').slice(0, 4);
+            if (!digits) return;
+            e.preventDefault();
+            const $boxes = $('#handOverOtpRow .pos-handover-otp-box');
+            digits.split('').forEach((d, i) => $boxes.eq(i).val(d));
+            $boxes.eq(Math.min(digits.length, 3)).focus();
+            updateHandOverConfirmState();
+        });
+
+        $('#chkHandOverCashReceived').on('change', updateHandOverConfirmState);
+        $('#btnConfirmHandOver').on('click', confirmOnlineHandOver);
+
         $('#btnOpenCustomerModal').on('click', function () {
+            $('#custSearchInput').val('');
             renderCustomerList();
             openModal('customerSelectModal');
+            fetchCustomers().then(() => renderCustomerList($('#custSearchInput').val()));
         });
 
         $('#custSearchInput').on('input', function () {
@@ -1672,7 +2077,14 @@ const PosApp = (function () {
         if (e.key === 'F3') { e.preventDefault(); holdCurrentOrder(); return; }
         if (e.key === 'F4') { e.preventDefault(); $('#btnHeldOrders').click(); return; }
         if (e.key === 'F8') { e.preventDefault(); clearCart(); return; }
-        if (e.key === 'F9') { e.preventDefault(); if (cart.length > 0) openPaymentModal(); return; }
+        if (e.key === 'F9') {
+            e.preventDefault();
+            if (cart.length > 0) {
+                if (orderType === 'Online') handleOnlineHandOver();
+                else openPaymentModal();
+            }
+            return;
+        }
         if (e.key === 'F11') { e.preventDefault(); toggleFullscreen(); return; }
         if (e.key === 'Escape') { $('.pos-modal-overlay:visible').last().fadeOut(140); return; }
         if (e.key === '/' && !$(e.target).is('input, textarea, select')) {
@@ -1695,7 +2107,7 @@ const PosApp = (function () {
         deleteHeldOrder,
         selectCustomer,
         selectCustomerById: function (id) {
-            const cust = DUMMY_CUSTOMERS.find(c => c.id === id);
+            const cust = realCustomers.find(c => c.id === id);
             if (cust) selectCustomer(cust);
         },
         selectWalkInCustomer,

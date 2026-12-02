@@ -8,11 +8,7 @@
     <!-- Top Control Bar -->
     <div class="pos-top-bar">
         <div class="pos-bar-left">
-            <div class="pos-register-pill" id="posStorePill">
-                <span class="status-dot"></span>
-                <span id="posStoreNameLabel">Loading Store...</span>
-            </div>
-            <select id="posStorekeeperSelect" class="pos-select-pill" style="display: none; height: 32px; padding: 2px 10px; font-size: 12px; margin-left: 2px;">
+            <select id="posStorekeeperSelect" class="pos-select-pill" style="display: none; height: 32px; padding: 2px 10px; font-size: 12px;">
                 <option value="">Select Store...</option>
             </select>
             <div class="pos-cashier-info">
@@ -124,8 +120,17 @@
                     </div>
                     <div class="pos-order-type-tabs">
                         <button type="button" class="pos-order-type-btn active" data-type="Walk-in">Walk-in</button>
-                        <button type="button" class="pos-order-type-btn" data-type="Takeaway">Takeaway</button>
-                        <button type="button" class="pos-order-type-btn" data-type="Delivery">Delivery</button>
+                        <button type="button" class="pos-order-type-btn" data-type="Online">Online</button>
+                    </div>
+                </div>
+
+                <!-- Online Order ID Lookup (visible in Online tab) -->
+                <div id="posOnlineOrderBar" style="display: none; margin-bottom: 10px;">
+                    <div style="display: flex; gap: 6px; align-items: center;">
+                        <input type="text" id="posOnlineOrderIdInput" class="form-control" placeholder="Enter Online Order ID (e.g. 1024)" style="flex: 1; height: 36px; font-size: 13px; border-radius: 8px; border: 1px solid #cbd5e1; padding: 0 10px;">
+                        <button type="button" id="btnFetchOnlineOrder" class="btn btn-primary" style="height: 36px; padding: 0 14px; font-size: 12.5px; font-weight: 700; border-radius: 8px; white-space: nowrap;">
+                            Fetch Order
+                        </button>
                     </div>
                 </div>
 
@@ -144,12 +149,6 @@
                         <i data-lucide="user-plus" style="width: 17px; height: 17px;"></i>
                     </button>
                 </div>
-
-                <!-- Customer Loyalty & Credit Info (hidden when Walk-in) -->
-                <div class="pos-cust-loyalty-pill" id="posCustLoyaltyPill" style="display: none;">
-                    <span><i data-lucide="award" style="width: 13px; height: 13px; vertical-align: -2px;"></i> <strong id="posCustPoints">0</strong> Loyalty Pts</span>
-                    <span>Store Credit: <strong id="posCustCredit">Rs. 0</strong></span>
-                </div>
             </div>
 
             <!-- Cart Items Scroll Area -->
@@ -159,8 +158,8 @@
                     <div class="pos-empty-cart-icon">
                         <i data-lucide="shopping-cart" style="width: 26px; height: 26px;"></i>
                     </div>
-                    <h4>Your Cart is Empty</h4>
-                    <p>Click on any product or scan a barcode to add it to this order ticket.</p>
+                    <h4 id="posEmptyTitle">Your Cart is Empty</h4>
+                    <p id="posEmptyDesc">Click on any product or scan a barcode to add it to this order ticket.</p>
                 </div>
             </div>
 
@@ -172,13 +171,14 @@
                         <strong id="posSummarySubtotal">Rs. 0.00</strong>
                     </div>
                     <div class="pos-summary-row">
-                        <div style="display: flex; align-items: center; gap: 6px;">
-                            <span>Discount</span>
-                        </div>
-                        <span style="color: #b91c1c; font-weight: 700;" id="posSummaryDiscount">- Rs. 0.00</span>
+                        <span>Discount</span>
+                        <strong id="posSummaryDiscount" style="color: #b91c1c;">- Rs. 0.00</strong>
                     </div>
                     <div class="pos-summary-row">
-                        <span>Tax</span>
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <span>Tax</span>
+                            <small id="posSummaryTaxNote" style="font-size: 10.5px; color: #2563eb; font-weight: 500;"></small>
+                        </div>
                         <strong id="posSummaryTax">Rs. 0.00</strong>
                     </div>
                     <div class="pos-summary-row" id="posDeliveryFeeRow" style="display: none;">
@@ -203,7 +203,7 @@
                     </button>
                     <button type="button" class="pos-btn-pay" id="btnOpenPaymentModal" title="Charge / Pay (F9)" disabled>
                         <i data-lucide="credit-card" style="width: 18px; height: 18px;"></i>
-                        <span>PAY <strong id="btnPayTotalText">Rs. 0.00</strong></span>
+                        <span><span id="btnPayActionLabel">PAY</span> <strong id="btnPayTotalText">Rs. 0.00</strong></span>
                         <span class="kbd-badge">F9</span>
                     </button>
                 </div>
@@ -238,26 +238,6 @@
                 </div>
             </div>
 
-            <!-- Payment Method Tabs -->
-            <div class="pos-pay-methods-grid">
-                <div class="pos-pay-tab active" data-method="Cash">
-                    <i data-lucide="banknote"></i>
-                    <span>Cash</span>
-                </div>
-                <div class="pos-pay-tab" data-method="Card">
-                    <i data-lucide="credit-card"></i>
-                    <span>Debit/Credit Card</span>
-                </div>
-                <div class="pos-pay-tab" data-method="DigitalWallet">
-                    <i data-lucide="qr-code"></i>
-                    <span>QR / Wallet</span>
-                </div>
-                <div class="pos-pay-tab" data-method="Split">
-                    <i data-lucide="split"></i>
-                    <span>Split Payment</span>
-                </div>
-            </div>
-
             <!-- Cash Payment Details -->
             <div class="pos-method-pane" id="paneMethodCash">
                 <label style="font-size: 12.5px; font-weight: 700; color: var(--pos-dark); margin-bottom: 6px; display: block;">
@@ -275,73 +255,6 @@
                 <div class="pos-change-banner" id="cashChangeBanner">
                     <div class="label" id="changeLabel">Change Due:</div>
                     <div class="amount" id="changeAmount">Rs. 0.00</div>
-                </div>
-            </div>
-
-            <!-- Card Payment Details -->
-            <div class="pos-method-pane" id="paneMethodCard" style="display: none;">
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Card Type</label>
-                        <select class="form-control" id="cardTypeSelect">
-                            <option value="Visa">Visa Card</option>
-                            <option value="Mastercard">Mastercard</option>
-                            <option value="UnionPay">UnionPay</option>
-                            <option value="PayPak">PayPak</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Last 4 Digits</label>
-                        <input type="text" class="form-control" id="cardLast4Input" placeholder="e.g. 4242" maxlength="4">
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label>Bank Auth / Approval Code / Slip #</label>
-                    <input type="text" class="form-control" id="cardAuthCodeInput" placeholder="e.g. AUTH-83910">
-                </div>
-            </div>
-
-            <!-- Digital Wallet Details -->
-            <div class="pos-method-pane" id="paneMethodDigitalWallet" style="display: none;">
-                <div style="display: flex; gap: 20px; align-items: center; background: #f8faf9; padding: 16px; border-radius: 12px; border: 1px solid var(--pos-border);">
-                    <div style="width: 110px; height: 110px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-direction: column;">
-                        <i data-lucide="qr-code" style="width: 72px; height: 72px; color: var(--pos-primary);"></i>
-                        <span style="font-size: 10px; font-weight: 700; color: #64748b; margin-top: 2px;">SCAN TO PAY</span>
-                    </div>
-                    <div style="flex: 1;">
-                        <div class="form-group">
-                            <label>Provider</label>
-                            <select class="form-control" id="walletProviderSelect">
-                                <option value="Easypaisa">Easypaisa</option>
-                                <option value="JazzCash">JazzCash</option>
-                                <option value="Raast">Raast Instant Payment</option>
-                                <option value="SadaPay">SadaPay</option>
-                                <option value="NayaPay">NayaPay</option>
-                            </select>
-                        </div>
-                        <div class="form-group" style="margin-bottom: 0;">
-                            <label>Customer Mobile / Transaction Reference ID</label>
-                            <input type="text" class="form-control" id="walletRefInput" placeholder="e.g. 0300-1234567 or TXN-4928">
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Split Payment Details -->
-            <div class="pos-method-pane" id="paneMethodSplit" style="display: none;">
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Cash Portion (Rs.)</label>
-                        <input type="number" class="form-control" id="splitCashInput" placeholder="0.00" min="0">
-                    </div>
-                    <div class="form-group">
-                        <label>Card / Online Portion (Rs.)</label>
-                        <input type="number" class="form-control" id="splitCardInput" placeholder="0.00" min="0">
-                    </div>
-                </div>
-                <div class="pos-change-banner" id="splitStatusBanner">
-                    <div class="label" id="splitStatusLabel">Split Balance:</div>
-                    <div class="amount" id="splitStatusAmount">Rs. 0.00</div>
                 </div>
             </div>
 
@@ -400,7 +313,7 @@
                     <div>Time: <span id="recTime">12:00 PM</span></div>
                     <div style="text-align: right;">Cashier: <span id="recCashier">Admin</span></div>
                     <div style="grid-column: span 2;">Customer: <strong id="recCustomer">Walk-in Customer</strong></div>
-                    <div style="grid-column: span 2;">Order Type: <strong id="recOrderType">In-Store Walk-in</strong></div>
+                    <div style="grid-column: span 2;">Order Type: <strong id="recOrderType">Walk-in</strong></div>
                 </div>
 
                 <div class="receipt-divider"></div>
@@ -710,6 +623,48 @@
         </div>
         <div class="pos-modal-footer">
             <button type="button" class="btn btn-primary" onclick="PosApp.closeModal('shortcutsModal')">Got It</button>
+        </div>
+    </div>
+</div>
+
+<!-- =========================================================================
+     MODAL: Hand Over to Rider (Online Order)
+     ========================================================================= -->
+<div class="pos-modal-overlay" id="handOverModal" style="display: none;">
+    <div class="pos-modal-card" style="max-width: 420px;">
+        <div class="pos-modal-header" style="border-bottom: none; padding-bottom: 4px;">
+            <div class="pos-modal-title" style="font-size: 18px; font-weight: 800;">
+                <span>Hand over to rider</span>
+            </div>
+            <button type="button" class="pos-modal-close-btn" onclick="PosApp.closeModal('handOverModal')">&times;</button>
+        </div>
+        <div class="pos-modal-body" style="padding-top: 4px;">
+            <p id="handOverSubtitle" style="font-size: 13px; color: #64748b; margin: 0 0 18px; line-height: 1.45;">
+                Ask the rider for the 4-digit pickup code in their rider app.
+            </p>
+
+            <div class="pos-handover-otp-row" id="handOverOtpRow">
+                <input type="text" inputmode="numeric" maxlength="1" class="pos-handover-otp-box" autocomplete="off" aria-label="Digit 1">
+                <input type="text" inputmode="numeric" maxlength="1" class="pos-handover-otp-box" autocomplete="off" aria-label="Digit 2">
+                <input type="text" inputmode="numeric" maxlength="1" class="pos-handover-otp-box" autocomplete="off" aria-label="Digit 3">
+                <input type="text" inputmode="numeric" maxlength="1" class="pos-handover-otp-box" autocomplete="off" aria-label="Digit 4">
+            </div>
+
+            <label id="handOverCashWrap" class="pos-handover-cash-box" style="display: none;">
+                <input type="checkbox" id="chkHandOverCashReceived">
+                <div>
+                    <div id="handOverCashTitle" style="font-size: 13px; font-weight: 700; color: #16241b;">
+                        I've received Rs. 0.00 in cash
+                    </div>
+                    <div id="handOverCashSub" style="font-size: 11.5px; color: #4d7c0f; margin-top: 1px;">
+                        Order #0
+                    </div>
+                </div>
+            </label>
+
+            <button type="button" id="btnConfirmHandOver" class="pos-btn-pay pos-handover-confirm-btn" disabled>
+                Confirm hand over
+            </button>
         </div>
     </div>
 </div>

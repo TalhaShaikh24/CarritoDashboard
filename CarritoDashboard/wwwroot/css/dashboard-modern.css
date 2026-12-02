@@ -1,29 +1,29 @@
 /* ==========================================================================
    Carrito Grocery Dashboard - Compact Professional Theme
    Brand Palette:
-     - Primary Green:  #4c9b0e
-     - Accent Orange:  #ff8712
-     - Green Light:    #ecf7e3
-     - Orange Light:   #faf0e7
+     - Primary Green:  #173E32
+     - Accent Orange:  #DDF49B
+     - Green Light:    #edf3ee
+     - Orange Light:   #f3fbe0
    ========================================================================== */
 
 :root {
-    --brand-green: #4c9b0e;
-    --brand-green-hover: #3f830a;
-    --brand-green-light: #ecf7e3;
-    --brand-green-border: rgba(76, 155, 14, 0.25);
+    --brand-green: #173E32;
+    --brand-green-hover: #102c23;
+    --brand-green-light: rgba(199, 217, 200, 0.35);
+    --brand-green-border: #C7D9C8;
 
-    --brand-orange: #ff8712;
-    --brand-orange-hover: #e67307;
-    --brand-orange-light: #faf0e7;
-    --brand-orange-border: rgba(255, 135, 18, 0.25);
+    --brand-orange: #DDF49B;
+    --brand-orange-hover: #cbe67f;
+    --brand-orange-light: rgba(221, 244, 155, 0.32);
+    --brand-orange-border: #C7D9C8;
 
-    --dash-border: #e2e8f0;
-    --dash-bg: #f8fafc;
+    --dash-border: #C7D9C8;
+    --dash-bg: #f6f9f6;
     --dash-card: #ffffff;
-    --dash-text: #0f172a;
-    --dash-muted: #64748b;
-    --dash-subtle: #94a3b8;
+    --dash-text: #173E32;
+    --dash-muted: #52685b;
+    --dash-subtle: #7f9487;
 }
 
 /* --------------------------------------------------------------------------
@@ -104,7 +104,7 @@ body {
 .form-group textarea:focus,
 .form-control:focus {
     border-color: var(--brand-green) !important;
-    box-shadow: 0 0 0 2px rgba(76, 155, 14, 0.12) !important;
+    box-shadow: 0 0 0 2px rgba(23, 62, 50, 0.12) !important;
 }
 
 .form-group input::placeholder,
@@ -507,23 +507,23 @@ body {
 }
 
 .kpi-badge-green {
-    font-size: 10.5px;
-    font-weight: 600;
+    font-size: 11px;
+    font-weight: 500;
     color: var(--brand-green);
     background: var(--brand-green-light);
     border: 1px solid var(--brand-green-border);
-    padding: 1px 6px;
-    border-radius: 3px;
+    padding: 2px 8px;
+    border-radius: 999px;
 }
 
 .kpi-badge-orange {
-    font-size: 10.5px;
-    font-weight: 600;
-    color: var(--brand-orange);
-    background: var(--brand-orange-light);
-    border: 1px solid var(--brand-orange-border);
-    padding: 1px 6px;
-    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 500;
+    color: #b97e10;
+    background: #fff4e0;
+    border: 1px solid #fde68a;
+    padding: 2px 8px;
+    border-radius: 999px;
 }
 
 /* --------------------------------------------------------------------------
@@ -617,7 +617,7 @@ body {
 
 .compact-rank.rank-1 {
     background: var(--brand-orange-light);
-    color: var(--brand-orange);
+    color: #173E32;
     border: 1px solid var(--brand-orange-border);
 }
 
@@ -712,15 +712,15 @@ body {
 
 /* Light / Soft Tint Badges (Modern SaaS Style) */
 .badge-light-primary {
-    background-color: #ecf7e3;
+    background-color: #edf3ee;
     color: #3b7c09;
-    border: 1px solid rgba(76, 155, 14, 0.25);
+    border: 1px solid rgba(23, 62, 50, 0.25);
 }
 
 .badge-light-secondary {
-    background-color: #faf0e7;
+    background-color: #f3fbe0;
     color: #d96800;
-    border: 1px solid rgba(255, 135, 18, 0.3);
+    border: 1px solid rgba(221, 244, 155, 0.3);
 }
 
 .badge-light-info {
@@ -732,7 +732,7 @@ body {
 .badge-light-success {
     background-color: #dcfce7;
     color: #15803d;
-    border: 1px solid rgba(22, 163, 74, 0.25);
+    border: 1px solid rgba(23, 62, 50, 0.25);
 }
 
 .badge-light-warning {
@@ -756,33 +756,37 @@ body {
 
 /* Solid Badges */
 .badge-primary {
-    background-color: #4c9b0e;
+    background-color: #173E32;
     color: #ffffff;
 }
 
 .badge-secondary {
-    background-color: #ff8712;
-    color: #ffffff;
+    background-color: #DDF49B;
+    color: #173E32;
 }
 
 .badge-success {
-    background-color: #16a34a;
-    color: #ffffff;
+    background-color: #DDF49B;
+    color: #173E32;
+    border: 1px solid #C7D9C8;
 }
 
 .badge-danger {
-    background-color: #dc2626;
-    color: #ffffff;
+    background-color: #fdecec;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
 }
 
 .badge-warning {
-    background-color: #f59e0b;
-    color: #ffffff;
+    background-color: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fde68a;
 }
 
 .badge-info {
-    background-color: #0284c7;
-    color: #ffffff;
+    background-color: #edf3ee;
+    color: #173E32;
+    border: 1px solid #C7D9C8;
 }
 
 /* Pill variant */
@@ -875,7 +879,7 @@ body {
     left: 0 !important;
     background: #ffffff !important;
     z-index: 2 !important;
-    box-shadow: 3px 0 6px -2px rgba(0, 0, 0, 0.08) !important;
+    box-shadow: 3px 0 6px -2px rgba(23, 62, 50, 0.08) !important;
     border-right: 1px solid #e2e8f0 !important;
     min-width: 170px !important;
     max-width: 220px !important;
@@ -901,7 +905,7 @@ body {
     right: 0 !important;
     background: #ffffff !important;
     z-index: 2 !important;
-    box-shadow: -3px 0 6px -2px rgba(0, 0, 0, 0.08) !important;
+    box-shadow: -3px 0 6px -2px rgba(23, 62, 50, 0.08) !important;
     border-left: 1px solid #e2e8f0 !important;
     min-width: 95px !important;
 }
@@ -930,7 +934,7 @@ body {
 .matrix-check.active {
     background-color: #dcfce7;
     color: #16a34a;
-    box-shadow: 0 1px 2px rgba(22, 163, 74, 0.15);
+    box-shadow: 0 1px 2px rgba(23, 62, 50, 0.15);
 }
 
 .matrix-check.inactive {
@@ -991,10 +995,10 @@ body {
 
 /* Active Submenu Item - Highlighted */
 .sidebar .submenu-item.active {
-    background: linear-gradient(135deg, #4c9b0e 0%, #3e810a 100%) !important;
+    background: linear-gradient(135deg, #173E32 0%, #3e810a 100%) !important;
     color: #ffffff !important;
     font-weight: 600 !important;
-    box-shadow: 0 4px 12px rgba(76, 155, 14, 0.35) !important;
+    box-shadow: 0 4px 12px rgba(23, 62, 50, 0.35) !important;
     padding-left: 18px;
 }
 
@@ -1006,15 +1010,15 @@ body {
     background: #f0fdf4 !important;
     color: #166534 !important;
     font-weight: 600 !important;
-    border-left: 3px solid #4c9b0e !important;
+    border-left: 3px solid #173E32 !important;
 }
 
 .sidebar .nav-item.has-submenu.active-parent .nav-icon {
-    color: #4c9b0e !important;
+    color: #173E32 !important;
 }
 
 .sidebar .nav-item.has-submenu.active-parent .chevron {
-    color: #4c9b0e !important;
+    color: #173E32 !important;
 }
 
 /* Storekeeper Role Filtering in Sidebar */
@@ -1077,3 +1081,402 @@ textarea:disabled,
     opacity: 0.85 !important;
 }
 
+
+
+/* --------------------------------------------------------------------------
+   Approval Requests Module
+   -------------------------------------------------------------------------- */
+.approval-filters-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.approval-search-icon {
+    width: 18px;
+}
+
+.approval-filter-select {
+    min-width: 165px;
+}
+
+.approval-id-tag {
+    font-weight: 700;
+    color: #173E32;
+}
+
+.approval-entity-pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #edf3ee;
+    color: #173E32;
+    border: 1px solid #C7D9C8;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.approval-muted-text {
+    color: #52685b;
+    font-size: 12px;
+}
+
+.approval-summary-text {
+    font-weight: 600;
+    color: #173E32;
+}
+
+.approval-action-icon {
+    width: 17px;
+}
+
+.action-btn.approval-btn-approve {
+    color: #173E32;
+    background: #DDF49B;
+    border-color: #C7D9C8;
+}
+
+.action-btn.approval-btn-approve:hover {
+    background: #cbe67f;
+}
+
+.action-btn.approval-btn-reject {
+    color: #b91c1c;
+    background: #fdecec;
+    border-color: #fecaca;
+}
+
+.action-btn.approval-btn-reject:hover {
+    background: #fecaca;
+}
+
+.approval-detail-container {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.approval-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.approval-meta-card {
+    background: #f6f9f6;
+    border: 1px solid #C7D9C8;
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.approval-meta-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #52685b;
+    text-transform: uppercase;
+}
+
+.approval-meta-val {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #173E32;
+}
+
+.approval-section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #173E32;
+}
+
+.approval-diff-wrap {
+    max-height: 260px;
+    overflow-y: auto;
+    border: 1px solid #C7D9C8;
+    border-radius: 12px;
+}
+
+.approval-diff-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.approval-diff-table th,
+.approval-diff-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid #edf3ee;
+    text-align: left;
+    color: #173E32;
+}
+
+.approval-diff-table thead th {
+    background: #f6f9f6;
+    font-weight: 700;
+    position: sticky;
+    top: 0;
+}
+
+.approval-diff-table tr.approval-diff-changed {
+    background: #f3fbe0;
+}
+
+.approval-review-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 6px;
+}
+
+.approval-remarks-input {
+    min-height: 68px;
+    resize: vertical;
+}
+
+.approval-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+#btnModalApproveApproval.approval-modal-approve-btn {
+    background: #DDF49B !important;
+    color: #173E32 !important;
+    border: 1px solid #C7D9C8 !important;
+    border-radius: 999px !important;
+    padding: 11px 22px !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(23, 62, 50, 0.12) !important;
+    transition: all 0.2s ease;
+}
+
+#btnModalApproveApproval.approval-modal-approve-btn:hover {
+    background: #cbe67f !important;
+    border-color: #173E32 !important;
+}
+
+#btnModalRejectApproval.approval-modal-reject-btn {
+    background: #e5484d !important;
+    color: #ffffff !important;
+    border: 1px solid #e5484d !important;
+    border-radius: 999px !important;
+    padding: 11px 22px !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(229, 72, 77, 0.2) !important;
+    transition: all 0.2s ease;
+}
+
+#btnModalRejectApproval.approval-modal-reject-btn:hover {
+    background: #d13438 !important;
+    border-color: #d13438 !important;
+}
+
+.approval-reviewed-banner {
+    background: #f6f9f6;
+    border: 1px solid #C7D9C8;
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+    color: #173E32;
+}
+
+/* Reusable Modal Size Classes */
+.modal .modal-content.modal-sm {
+    width: 92%;
+    max-width: 440px;
+}
+
+.modal .modal-content.modal-md {
+    width: 92%;
+    max-width: 640px;
+}
+
+.modal .modal-content.modal-lg {
+    width: 94%;
+    max-width: 860px;
+}
+
+.modal .modal-content.modal-xl {
+    width: 95%;
+    max-width: 1080px;
+}
+
+/* Approval Centered Modal & Downloadable Photo Gallery */
+.modal .modal-content.approval-modal-content {
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.approval-modal-body {
+    overflow-y: auto;
+    max-height: calc(90vh - 140px);
+}
+
+.approval-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.approval-footer-decision-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.approval-photos-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.approval-photos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+    gap: 12px;
+}
+
+.approval-photo-card {
+    background: #ffffff;
+    border: 1px solid #C7D9C8;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.approval-photo-header {
+    padding: 8px 10px;
+    background: #f6f9f6;
+    border-bottom: 1px solid #edf3ee;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.approval-photo-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #173E32;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.approval-photo-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: #DDF49B;
+    color: #173E32;
+    flex-shrink: 0;
+}
+
+.approval-photo-thumb-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 115px;
+    background: #f6f9f6;
+    overflow: hidden;
+    text-decoration: none;
+}
+
+.approval-photo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.2s ease;
+}
+
+.approval-photo-thumb-wrap:hover .approval-photo-img {
+    transform: scale(1.04);
+}
+
+.approval-photo-fallback {
+    font-size: 11.5px;
+    color: #52685b;
+    padding: 8px;
+    text-align: center;
+}
+
+.approval-hidden {
+    display: none !important;
+}
+
+.approval-photo-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid #edf3ee;
+}
+
+.approval-photo-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #173E32;
+    background: #ffffff;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s ease;
+}
+
+.approval-photo-btn:first-child {
+    border-right: 1px solid #edf3ee;
+}
+
+.approval-photo-btn:hover {
+    background: #edf3ee;
+}
+
+.approval-photo-btn-icon {
+    width: 13px;
+    height: 13px;
+}
+
+.approval-hours-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.approval-hour-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 3px 8px;
+    background: #f6f9f6;
+    border: 1px solid #edf3ee;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.approval-hour-day {
+    font-weight: 600;
+    color: #173E32;
+}
+
+.approval-hour-time {
+    color: #52685b;
+    font-weight: 500;
+}

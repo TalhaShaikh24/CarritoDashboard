@@ -10,10 +10,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Sign In - Carrito Grocery Dashboard</title>
+    <link rel="icon" type="image/png" href="~/images/carrito-logo.png" asp-append-version="true" />
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
     <link href="~/css/site.css" rel="stylesheet" />
@@ -21,22 +22,22 @@
 
     <style>
         :root {
-            --primary: #4c9b0e;
-            --primary-hover: #3d8009;
-            --secondary: #ff8712;
-            --secondary-hover: #e67507;
-            --bg-light: #ecf7e3;
-            --bg-warm: #faf0e7;
-            --text-dark: #0f172a;
-            --text-muted: #64748b;
-            --card-border: #e2e8f0;
+            --primary: #173E32;
+            --primary-hover: #102c23;
+            --secondary: #DDF49B;
+            --secondary-hover: #cbe67f;
+            --bg-light: #edf3ee;
+            --bg-warm: #f3fbe0;
+            --text-dark: #173E32;
+            --text-muted: #52685b;
+            --card-border: #C7D9C8;
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
 
         body {
@@ -44,7 +45,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: radial-gradient(circle at 10% 20%, #ecf7e3 0%, #faf0e7 45%, #ffffff 90%);
+            background: radial-gradient(circle at 10% 20%, #e9f1ea 0%, #d5e4d6 45%, #C7D9C8 100%);
             padding: 20px;
             color: var(--text-dark);
             overflow-x: hidden;
@@ -170,7 +171,7 @@
         .input-group-custom input:focus {
             outline: none !important;
             border-color: var(--primary) !important;
-            box-shadow: 0 0 0 3px rgba(76, 155, 14, 0.15) !important;
+            box-shadow: 0 0 0 3px rgba(23, 62, 50, 0.15) !important;
         }
 
         .login-card .form-group input::placeholder,
@@ -209,8 +210,8 @@
         .btn-submit {
             width: 100%;
             height: 46px;
-            background: linear-gradient(135deg, var(--primary) 0%, #3d8009 100%);
-            color: white;
+            background: var(--primary);
+            color: #ffffff;
             border: none;
             border-radius: 10px;
             font-size: 14.5px;
@@ -221,13 +222,14 @@
             justify-content: center;
             gap: 8px;
             transition: all 0.2s ease;
-            box-shadow: 0 4px 12px rgba(76, 155, 14, 0.25);
+            box-shadow: 0 4px 12px rgba(23, 62, 50, 0.22);
             margin-top: 10px;
         }
 
         .btn-submit:hover:not(:disabled) {
+            background: var(--primary-hover);
             transform: translateY(-1px);
-            box-shadow: 0 6px 16px rgba(76, 155, 14, 0.35);
+            box-shadow: 0 6px 16px rgba(23, 62, 50, 0.30);
         }
 
         .btn-submit:disabled {
@@ -267,18 +269,18 @@
 
         .otp-input-digit:focus {
             outline: none;
-            border-color: var(--secondary);
+            border-color: var(--primary);
             background: #ffffff;
-            box-shadow: 0 0 0 3px rgba(255, 135, 18, 0.15);
+            box-shadow: 0 0 0 3px rgba(23, 62, 50, 0.15);
         }
 
         .otp-info-box {
-            background: var(--bg-warm);
-            border: 1px solid rgba(255, 135, 18, 0.25);
+            background: #f3fbe0;
+            border: 1px solid #C7D9C8;
             border-radius: 10px;
             padding: 12px 14px;
             font-size: 13px;
-            color: #7c2d12;
+            color: #173E32;
             text-align: center;
             margin-bottom: 16px;
         }
@@ -340,7 +342,10 @@
         <div class="login-card">
             
             <div class="brand-header">
-                <div class="brand-badge">
+                <div style="margin-bottom: 12px;">
+                    <img src="~/images/carrito-logo.png" alt="Carrito" asp-append-version="true" style="width: 54px; height: 54px;" />
+                </div>
+                <div class="brand-badge" style="background: #DDF49B; color: #173E32;">
                     <i class="fa-solid fa-cart-shopping"></i> Carrito Operations
                 </div>
                 <h1>Welcome Back</h1>
@@ -391,7 +396,7 @@
                         <input type="text" maxlength="1" class="otp-input-digit" id="otp4" inputmode="numeric" pattern="[0-9]*">
                     </div>
 
-                    <button type="submit" class="btn-submit" id="btnVerifyOtp" style="background: linear-gradient(135deg, var(--secondary) 0%, #e67507 100%);">
+                    <button type="submit" class="btn-submit" id="btnVerifyOtp">
                         <span>Verify & Enter Dashboard</span>
                         <i class="fa-solid fa-check"></i>
                     </button>

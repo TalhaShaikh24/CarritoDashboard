@@ -1,6 +1,6 @@
 /* ==========================================================================
    Carrito Dashboard - Offers & Coupons Modern Module Styling
-   Matches FreshCart theme: Mint #f4f8f5, Green #0aa64a, Orange #ff8712
+   Matches FreshCart theme: Mint #f4f8f5, Green #173E32, Orange #DDF49B
    ========================================================================== */
 
 /* Summary Metrics Row */
@@ -25,19 +25,19 @@
 
 .offer-stat-card {
     background: #ffffff;
-    border: 1px solid #e3ece6;
+    border: 1px solid #C7D9C8;
     border-radius: 16px;
     padding: 16px 18px;
     display: flex;
     align-items: center;
     gap: 14px;
-    box-shadow: 0 4px 14px rgba(18, 54, 36, 0.04);
+    box-shadow: 0 4px 14px rgba(23, 62, 50, 0.04);
     transition: all 0.2s ease;
 }
 
 .offer-stat-card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(18, 54, 36, 0.08);
+    box-shadow: 0 8px 20px rgba(23, 62, 50, 0.08);
 }
 
 .offer-stat-icon {
@@ -50,7 +50,7 @@
     flex-shrink: 0;
 }
 
-.offer-stat-icon.total { background: #eaf6ee; color: #0aa64a; }
+.offer-stat-icon.total { background: #DDF49B; color: #173E32; }
 .offer-stat-icon.active { background: #e0f2fe; color: #0284c7; }
 .offer-stat-icon.expired { background: #fee2e2; color: #dc2626; }
 .offer-stat-icon.redemptions { background: #fef3c7; color: #d97706; }
@@ -71,7 +71,7 @@
 .offer-stat-value {
     font-size: 22px;
     font-weight: 800;
-    color: #16241b;
+    color: #173E32;
     line-height: 1.2;
     margin-top: 2px;
 }
@@ -79,7 +79,7 @@
 /* Toolbar Controls */
 .offers-toolbar {
     background: #ffffff !important;
-    border: 1px solid #e3ece6 !important;
+    border: 1px solid #C7D9C8 !important;
     border-radius: 20px !important;
     padding: 12px 20px !important;
     margin-bottom: 22px !important;
@@ -88,7 +88,7 @@
     justify-content: space-between !important;
     gap: 16px !important;
     flex-wrap: wrap !important;
-    box-shadow: 0 4px 14px rgba(18, 54, 36, 0.03) !important;
+    box-shadow: 0 4px 14px rgba(23, 62, 50, 0.03) !important;
 }
 
 .offers-toolbar-left {
@@ -125,11 +125,11 @@
     width: 100% !important;
     height: 42px !important;
     padding: 0 34px 0 40px !important;
-    border: 1px solid #e2ece5 !important;
+    border: 1px solid #C7D9C8 !important;
     border-radius: 999px !important;
     background: #f8faf9 !important;
     font-size: 13.5px !important;
-    color: #16241b !important;
+    color: #173E32 !important;
     outline: none !important;
     transition: all 0.2s ease !important;
     box-sizing: border-box !important;
@@ -139,8 +139,8 @@
 
 .offers-search-box input:focus {
     background: #ffffff !important;
-    border-color: #0aa64a !important;
-    box-shadow: 0 0 0 3px rgba(10, 166, 74, 0.12) !important;
+    border-color: #173E32 !important;
+    box-shadow: 0 0 0 3px rgba(23, 62, 50, 0.12) !important;
 }
 
 .offers-search-clear {
@@ -196,15 +196,15 @@
 }
 
 .offers-tab-btn:hover {
-    color: #16241b !important;
+    color: #173E32 !important;
     background: rgba(255, 255, 255, 0.6) !important;
 }
 
 .offers-tab-btn.active {
     background: #ffffff !important;
-    color: #0aa64a !important;
+    color: #173E32 !important;
     font-weight: 700 !important;
-    box-shadow: 0 2px 6px rgba(10, 166, 74, 0.12) !important;
+    box-shadow: 0 2px 6px rgba(23, 62, 50, 0.12) !important;
 }
 
 .offers-view-toggle {
@@ -240,8 +240,8 @@
 
 .offers-view-btn.active {
     background: #ffffff !important;
-    color: #0aa64a !important;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.06) !important;
+    color: #173E32 !important;
+    box-shadow: 0 2px 5px rgba(23, 62, 50,0.06) !important;
 }
 
 #btnRefreshCoupons {
@@ -254,14 +254,14 @@
     justify-content: center !important;
     border: 1px solid #e0e9e1 !important;
     background: #ffffff !important;
-    color: #2c3e33 !important;
+    color: #173E32 !important;
     cursor: pointer !important;
     transition: all 0.2s ease !important;
 }
 
 #btnRefreshCoupons:hover {
     background: #f1f7f2 !important;
-    color: #0aa64a !important;
+    color: #173E32 !important;
     border-color: #cfe0d2 !important;
 }
 
@@ -298,9 +298,9 @@
 .coupon-voucher-card {
     background: #ffffff;
     border-radius: 18px;
-    border: 1px solid #e3ece6;
+    border: 1px solid #C7D9C8;
     overflow: hidden;
-    box-shadow: 0 6px 18px rgba(18, 54, 36, 0.04);
+    box-shadow: 0 6px 18px rgba(23, 62, 50, 0.04);
     display: flex;
     flex-direction: column;
     position: relative;
@@ -309,14 +309,14 @@
 
 .coupon-voucher-card:hover {
     transform: translateY(-3px);
-    box-shadow: 0 12px 30px rgba(18, 54, 36, 0.1);
-    border-color: #bedbc7;
+    box-shadow: 0 12px 30px rgba(23, 62, 50, 0.1);
+    border-color: #C7D9C8;
 }
 
 /* Header Banner of Voucher */
 .voucher-head {
     padding: 18px 20px 14px;
-    background: linear-gradient(135deg, #0aa64a 0%, #078239 100%);
+    background: linear-gradient(135deg, #173E32 0%, #078239 100%);
     color: #ffffff;
     position: relative;
 }
@@ -400,7 +400,7 @@
 .voucher-copy-btn {
     border: none;
     background: #ffffff;
-    color: #0aa64a;
+    color: #173E32;
     font-size: 11px;
     font-weight: 700;
     padding: 4px 10px;
@@ -413,12 +413,12 @@
 }
 
 .voucher-copy-btn:hover {
-    background: #eef8f2;
+    background: #edf3ee;
 }
 
 .voucher-copy-btn.copied {
-    background: #ff8712;
-    color: #ffffff;
+    background: #DDF49B;
+    color: #173E32;
 }
 
 /* Big Discount Text */
@@ -455,7 +455,7 @@
     height: 16px;
     border-radius: 50%;
     background: #f4f8f5;
-    box-shadow: inset 0 2px 4px rgba(0,0,0,0.06);
+    box-shadow: inset 0 2px 4px rgba(23, 62, 50,0.06);
 }
 
 .voucher-perforation::before { left: -8px; }
@@ -502,7 +502,7 @@
 .voucher-spec-value {
     font-size: 13px;
     font-weight: 700;
-    color: #16241b;
+    color: #173E32;
     margin-top: 1px;
 }
 
@@ -529,7 +529,7 @@
 
 .voucher-progress-fill {
     height: 100%;
-    background: linear-gradient(90deg, #0aa64a 0%, #10b981 100%);
+    background: linear-gradient(90deg, #173E32 0%, #10b981 100%);
     border-radius: 6px;
     transition: width 0.4s ease;
 }
@@ -582,10 +582,10 @@
 .offers-table-view {
     display: none;
     background: #ffffff;
-    border: 1px solid #e3ece6;
+    border: 1px solid #C7D9C8;
     border-radius: 16px;
     padding: 16px;
-    box-shadow: 0 4px 14px rgba(18, 54, 36, 0.03);
+    box-shadow: 0 4px 14px rgba(23, 62, 50, 0.03);
     overflow-x: auto;
 }
 
@@ -609,7 +609,7 @@
 .offers-empty-state h3 {
     font-size: 17px;
     font-weight: 800;
-    color: #16241b;
+    color: #173E32;
     margin-bottom: 6px;
 }
 
@@ -633,26 +633,26 @@
     justify-content: center;
     gap: 8px;
     height: 44px;
-    border: 1.5px solid #e2ece5;
+    border: 1.5px solid #C7D9C8;
     border-radius: 10px;
     background: #f8faf9;
     font-size: 13px;
     font-weight: 700;
-    color: #16241b;
+    color: #173E32;
     cursor: pointer;
     transition: all 0.2s;
 }
 
 .disc-type-btn:hover {
     background: #eef6f0;
-    border-color: #bedbc7;
+    border-color: #C7D9C8;
 }
 
 .disc-type-btn.active {
-    background: #eaf6ee;
-    border-color: #0aa64a;
-    color: #0aa64a;
-    box-shadow: 0 2px 8px rgba(10, 166, 74, 0.15);
+    background: #edf3ee;
+    border-color: #173E32;
+    color: #173E32;
+    box-shadow: 0 2px 8px rgba(23, 62, 50, 0.15);
 }
 
 .code-generator-wrap {
@@ -670,9 +670,9 @@
 }
 
 .btn-generate-code {
-    border: 1px solid #c9ded0;
+    border: 1px solid #C7D9C8;
     background: #f0f5f2;
-    color: #16241b;
+    color: #173E32;
     padding: 0 12px;
     border-radius: 8px;
     font-size: 12px;
@@ -685,7 +685,7 @@
 }
 
 .btn-generate-code:hover {
-    background: #e2ece5;
-    color: #0aa64a;
+    background: #C7D9C8;
+    color: #173E32;
 }
 

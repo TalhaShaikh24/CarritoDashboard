@@ -4,7 +4,7 @@
    rounded panel on a soft mint backdrop; a clean white sidebar with a
    mint-tinted active item and a "Need Help?" card; a light topbar with a
    search pill and profile; soft white cards, pill buttons and statuses.
-   Primary green: #0aa64a. Secondary accent: Carrito orange #ff8712.
+   Primary green: #173E32. Secondary accent: Carrito orange #DDF49B.
    Loaded LAST (after site.css and dashboard-modern.css).
    ========================================================================== */
 
@@ -13,8 +13,8 @@
    -------------------------------------------------------------------------- */
 body {
     font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
-    background: linear-gradient(135deg, #e8f0ea 0%, #d9e8dd 55%, #cfe3d4 100%) !important;
-    color: #2c3e33 !important;
+    background: linear-gradient(135deg, #e4ede5 0%, #d5e4d6 55%, #C7D9C8 100%) !important;
+    color: #173E32 !important;
     font-size: 14px !important;
     -webkit-font-smoothing: antialiased;
 }
@@ -24,7 +24,7 @@ body {
     margin: 18px;
     border-radius: 26px;
     background: #ffffff;
-    box-shadow: 0 24px 60px rgba(18, 54, 36, 0.14);
+    box-shadow: 0 24px 60px rgba(23, 62, 50, 0.14);
     overflow: hidden;
 }
 
@@ -34,7 +34,7 @@ body {
 }
 
 .content-area {
-    padding: 10px 30px 30px !important;
+    padding: 14px 28px 28px !important;
     background: transparent !important;
 }
 
@@ -57,7 +57,7 @@ body {
     border-right-style: none !important;
     margin: 12px 0 12px 12px !important;
     border-radius: 22px !important;
-    box-shadow: 0 12px 32px rgba(16, 40, 24, 0.08) !important;
+    box-shadow: 0 12px 32px rgba(23, 62, 50, 0.08) !important;
 }
 
 .sidebar-header {
@@ -72,19 +72,19 @@ body {
 .logo-icon {
     width: 34px !important;
     height: 34px !important;
-    background: #0aa64a !important;
+    background: #173E32 !important;
     border-radius: 10px !important;
     font-size: 17px !important;
     font-weight: 800 !important;
-    color: #ffffff;
+    color: #DDF49B !important;
     box-shadow: none !important;
 }
 
 .logo-text {
-    font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     font-size: 20px !important;
     font-weight: 800 !important;
-    color: #16241b !important;
+    color: #173E32 !important;
     letter-spacing: -0.01em !important;
 }
 
@@ -100,7 +100,7 @@ body {
 
 .sidebar-toggle:hover {
     background: #eef6f0 !important;
-    color: #0aa64a !important;
+    color: #173E32 !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -151,26 +151,32 @@ body {
 }
 
 .sidebar .nav-item:hover:not(.active) {
-    background: #f1f7f2 !important;
-    color: #16241b !important;
+    background: rgba(199, 217, 200, 0.35) !important;
+    color: #173E32 !important;
 }
 
 .sidebar .nav-item.active {
-    background: #e7f8ef !important;
-    color: #0aa64a !important;
-    font-weight: 600 !important;
-    box-shadow: none !important;
+    background: #DDF49B !important;
+    color: #173E32 !important;
+    font-weight: 700 !important;
+    box-shadow: 0 4px 12px rgba(23, 62, 50, 0.08) !important;
 }
 
 .sidebar .nav-item.active .nav-icon {
-    color: #0aa64a !important;
+    color: #173E32 !important;
 }
 
 .sidebar .nav-group.open > .nav-item.has-submenu,
 .sidebar .nav-item.has-submenu.active-parent {
-    background: #eef7f0;
-    color: #0aa64a !important;
-    font-weight: 600 !important;
+    background: #DDF49B !important;
+    color: #173E32 !important;
+    font-weight: 700 !important;
+    box-shadow: 0 4px 12px rgba(23, 62, 50, 0.08) !important;
+}
+
+.sidebar .nav-item.has-submenu.active-parent .nav-icon,
+.sidebar .nav-group.open > .nav-item.has-submenu .nav-icon {
+    color: #173E32 !important;
 }
 
 .sidebar .nav-item .chevron {
@@ -204,15 +210,15 @@ body {
 }
 
 .sidebar .submenu-item:hover {
-    background: #f1f7f2;
-    color: #16241b !important;
+    background: rgba(199, 217, 200, 0.35);
+    color: #173E32 !important;
 }
 
 .sidebar .submenu-item.active {
     box-shadow: none !important;
-    background: #e7f8ef !important;
-    color: #0aa64a !important;
-    font-weight: 600 !important;
+    background: #DDF49B !important;
+    color: #173E32 !important;
+    font-weight: 700 !important;
 }
 
 .fc-hide {
@@ -224,10 +230,10 @@ body {
    -------------------------------------------------------------------------- */
 .top-header {
     height: auto !important;
-    padding: 22px 30px 12px !important;
-    background: transparent !important;
-    border-bottom: none !important;
-    box-shadow: none !important;
+    padding: 14px 28px !important;
+    background: #ffffff !important;
+    border-bottom: 1px solid #C7D9C8 !important;
+    box-shadow: 0 4px 14px rgba(23, 62, 50, 0.04) !important;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -239,10 +245,10 @@ body {
 }
 
 .page-title {
-    font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     font-size: 23px !important;
     font-weight: 800 !important;
-    color: #16241b !important;
+    color: #173E32 !important;
     letter-spacing: -0.01em !important;
     margin: 0 !important;
     white-space: nowrap;
@@ -262,7 +268,7 @@ body {
     width: auto;
     margin: 2px 16px 12px;
     background: #f4f7f4;
-    border: 1px solid #e6eee8;
+    border: 1px solid #C7D9C8;
     border-radius: 999px;
     padding: 10px 18px;
     color: #8a978e;
@@ -270,8 +276,8 @@ body {
 }
 
 .global-search:focus-within {
-    border-color: #0aa64a;
-    box-shadow: 0 0 0 3px rgba(10, 166, 74, 0.12);
+    border-color: #173E32;
+    box-shadow: 0 0 0 3px rgba(23, 62, 50, 0.12);
 }
 
 .global-search svg {
@@ -287,7 +293,7 @@ body {
     width: 100%;
     font-size: 13.5px;
     font-family: inherit;
-    color: #2c3e33;
+    color: #173E32;
 }
 
 .global-search input::placeholder {
@@ -305,7 +311,7 @@ body {
     width: 42px !important;
     height: 42px !important;
     border-radius: 50% !important;
-    border: 1px solid #e6eee8 !important;
+    border: 1px solid #C7D9C8 !important;
     background: #ffffff !important;
     color: #42534a !important;
     display: inline-flex !important;
@@ -317,7 +323,7 @@ body {
 
 .header-icon-btn:hover {
     background: #eef6f0 !important;
-    color: #0aa64a !important;
+    color: #173E32 !important;
 }
 
 /* Logout lives in the header now (right side). The base .logout-btn rule in
@@ -328,58 +334,61 @@ body {
     height: 42px !important;
     padding: 0 16px !important;
     border-radius: 999px !important;
-    border: 1px solid #e6eee8 !important;
-    background: #ffffff !important;
-    color: #42534a !important;
+    border: 1px solid #C7D9C8 !important;
+    background: #DDF49B !important;
+    color: #173E32 !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
     gap: 8px !important;
     font-size: 13.5px !important;
-    font-weight: 600 !important;
+    font-weight: 700 !important;
     white-space: nowrap;
     cursor: pointer;
     transition: all 0.2s ease;
 }
 
 .header-right .logout-btn:hover {
-    background: #fef2f2 !important;
-    border-color: #fecaca !important;
-    color: #dc2626 !important;
+    background: #cbe67f !important;
+    border-color: #173E32 !important;
+    color: #173E32 !important;
 }
 
 .notification-dot {
-    background: #ff8712 !important;
+    background: #173E32 !important;
 }
 
 .top-header .user-profile {
     display: flex !important;
     align-items: center !important;
-    gap: 12px !important;
-    padding-left: 0 !important;
-    border-left: none !important;
+    gap: 10px !important;
+    padding: 4px 14px 4px 5px !important;
+    background: rgba(255, 255, 255, 0.78) !important;
+    border: 1px solid #C7D9C8 !important;
+    border-radius: 999px !important;
+    border-left: 1px solid #C7D9C8 !important;
 }
 
 .user-avatar {
     width: 42px !important;
     height: 42px !important;
-    background: linear-gradient(135deg, #0cb452 0%, #078a3e 100%) !important;
+    background: #173E32 !important;
     border-radius: 50% !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    color: #ffffff !important;
-    font-weight: 700 !important;
+    color: #DDF49B !important;
+    font-weight: 800 !important;
     font-size: 15px !important;
-    box-shadow: none !important;
+    box-shadow: 0 4px 10px rgba(23, 62, 50, 0.18) !important;
     flex-shrink: 0;
 }
 
 .user-name {
-    font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     font-size: 14px !important;
     font-weight: 700 !important;
-    color: #16241b !important;
+    color: #173E32 !important;
     margin: 0 !important;
     white-space: nowrap;
 }
@@ -399,10 +408,10 @@ body {
 }
 
 .module-title {
-    font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     font-size: 24px !important;
     font-weight: 800 !important;
-    color: #16241b !important;
+    color: #173E32 !important;
     letter-spacing: -0.01em;
 }
 
@@ -417,10 +426,10 @@ body {
 }
 
 .dash-page-heading {
-    font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     font-size: 22px !important;
     font-weight: 800 !important;
-    color: #16241b !important;
+    color: #173E32 !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -437,24 +446,24 @@ body {
 }
 
 .btn-primary {
-    background: #0aa64a !important;
-    border: 1px solid #0aa64a !important;
+    background: #173E32 !important;
+    border: 1px solid #173E32 !important;
     border-radius: 999px !important;
     padding: 11px 22px !important;
     font-size: 14px !important;
     font-weight: 600 !important;
     color: #ffffff !important;
-    box-shadow: 0 8px 18px rgba(10, 166, 74, 0.25) !important;
+    box-shadow: 0 8px 18px rgba(23, 62, 50, 0.25) !important;
 }
 
 .btn-primary:hover {
-    background: #078a3e !important;
-    border-color: #078a3e !important;
+    background: #102c23 !important;
+    border-color: #102c23 !important;
 }
 
 .btn-outline {
     background: #ffffff !important;
-    color: #2c3e33 !important;
+    color: #173E32 !important;
     border: 1px solid #e0e9e1 !important;
     border-radius: 999px !important;
     padding: 11px 20px !important;
@@ -469,7 +478,7 @@ body {
 }
 
 .btn-compact-apply {
-    background: #0aa64a !important;
+    background: #173E32 !important;
     color: #ffffff !important;
     border: none !important;
     border-radius: 999px !important;
@@ -479,7 +488,7 @@ body {
 }
 
 .btn-compact-apply:hover {
-    background: #078a3e !important;
+    background: #102c23 !important;
 }
 
 .btn-compact-clear {
@@ -516,11 +525,11 @@ body {
 }
 
 .filter-tab.active {
-    background: #e7f8ef !important;
-    color: #0aa64a !important;
-    font-weight: 600 !important;
+    background: #DDF49B !important;
+    color: #173E32 !important;
+    font-weight: 700 !important;
     border-color: transparent !important;
-    box-shadow: none !important;
+    box-shadow: 0 4px 10px rgba(23, 62, 50, 0.08) !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -529,7 +538,7 @@ body {
 .form-group label {
     font-size: 13px;
     font-weight: 600;
-    color: #2c3e33;
+    color: #173E32;
     margin-bottom: 6px;
 }
 
@@ -545,7 +554,7 @@ body {
     height: 42px !important;
     padding: 10px 14px !important;
     font-size: 14px !important;
-    color: #2c3e33 !important;
+    color: #173E32 !important;
     background-color: #ffffff !important;
     border: 1px solid #e3eae5 !important;
     border-radius: 12px !important;
@@ -581,8 +590,8 @@ textarea:disabled {
 .form-group textarea:focus,
 .form-control:focus {
     outline: none;
-    border-color: #0aa64a !important;
-    box-shadow: 0 0 0 3px rgba(10, 166, 74, 0.12) !important;
+    border-color: #173E32 !important;
+    box-shadow: 0 0 0 3px rgba(23, 62, 50, 0.12) !important;
 }
 
 .custom-select-trigger {
@@ -605,18 +614,18 @@ textarea:disabled {
     border: none !important;
     border-radius: 18px !important;
     padding: 22px !important;
-    box-shadow: 0 6px 24px rgba(18, 54, 36, 0.05) !important;
+    box-shadow: 0 6px 24px rgba(23, 62, 50, 0.05) !important;
     transition: all 0.2s ease;
 }
 
 .kpi-card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 12px 28px rgba(18, 54, 36, 0.09) !important;
+    box-shadow: 0 12px 28px rgba(23, 62, 50, 0.09) !important;
     border-color: transparent !important;
 }
 
 .dash-kpi-grid .kpi-card:first-child {
-    background: linear-gradient(135deg, #0cb452 0%, #078a3e 100%);
+    background: linear-gradient(135deg, #173E32 0%, #102c23 100%);
     color: #ffffff;
 }
 
@@ -634,8 +643,8 @@ textarea:disabled {
     height: 44px !important;
     padding: 11px;
     box-sizing: border-box;
-    background: #e7f8ef;
-    color: #0aa64a !important;
+    background: #edf3ee;
+    color: #173E32 !important;
     border-radius: 50%;
     flex-shrink: 0;
 }
@@ -666,10 +675,10 @@ textarea:disabled {
 }
 
 .kpi-value {
-    font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     font-size: 27px !important;
     font-weight: 800 !important;
-    color: #16241b !important;
+    color: #173E32 !important;
     letter-spacing: -0.01em !important;
 }
 
@@ -689,8 +698,15 @@ textarea:disabled {
 }
 
 .dash-kpi-grid .kpi-card:first-child .kpi-icon {
-    background: rgba(255, 255, 255, 0.2);
-    color: #ffffff !important;
+    background: #DDF49B !important;
+    color: #173E32 !important;
+}
+
+.dash-kpi-grid .kpi-card:first-child .kpi-badge-green {
+    background: #DDF49B !important;
+    color: #173E32 !important;
+    border-color: #DDF49B !important;
+    font-weight: 700 !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -700,15 +716,15 @@ textarea:disabled {
     background: #ffffff;
     border: none !important;
     border-radius: 20px !important;
-    box-shadow: 0 6px 24px rgba(18, 54, 36, 0.05) !important;
+    box-shadow: 0 6px 24px rgba(23, 62, 50, 0.05) !important;
     padding: 24px !important;
 }
 
 .dash-block-title {
-    font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     font-size: 17px !important;
     font-weight: 700 !important;
-    color: #16241b !important;
+    color: #173E32 !important;
 }
 
 .compact-item {
@@ -730,7 +746,7 @@ textarea:disabled {
     background: #ffffff;
     border: none !important;
     border-radius: 18px !important;
-    box-shadow: 0 6px 24px rgba(18, 54, 36, 0.05) !important;
+    box-shadow: 0 6px 24px rgba(23, 62, 50, 0.05) !important;
 }
 
 .card-header {
@@ -739,14 +755,14 @@ textarea:disabled {
 }
 
 .card-header h3 {
-    font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     font-size: 17px !important;
     font-weight: 700 !important;
-    color: #16241b !important;
+    color: #173E32 !important;
 }
 
 .card-header h3 i {
-    color: #0aa64a;
+    color: #173E32;
 }
 
 .card-content {
@@ -760,7 +776,7 @@ textarea:disabled {
     background: #ffffff !important;
     border: none !important;
     border-radius: 20px !important;
-    box-shadow: 0 6px 24px rgba(18, 54, 36, 0.05) !important;
+    box-shadow: 0 6px 24px rgba(23, 62, 50, 0.05) !important;
     padding: 8px 22px 16px;
     overflow: hidden;
 }
@@ -779,7 +795,7 @@ table.dataTable thead th {
 table.dataTable tbody td {
     padding: 15px 16px !important;
     font-size: 14px !important;
-    color: #2c3e33 !important;
+    color: #173E32 !important;
     border-bottom: 1px solid #f0f3f0 !important;
     vertical-align: middle;
 }
@@ -801,7 +817,7 @@ table.dataTable tbody tr:hover {
     height: 38px;
     padding: 6px 10px !important;
     font-size: 13.5px !important;
-    color: #2c3e33 !important;
+    color: #173E32 !important;
     background: #ffffff !important;
     border: 1px solid #e3eae5 !important;
     border-radius: 10px !important;
@@ -812,7 +828,7 @@ table.dataTable tbody tr:hover {
     height: 38px;
     padding: 8px 16px !important;
     font-size: 13.5px !important;
-    color: #2c3e33 !important;
+    color: #173E32 !important;
     background: #f4f7f4 !important;
     border: none !important;
     border-radius: 999px !important;
@@ -820,8 +836,8 @@ table.dataTable tbody tr:hover {
 }
 
 .dataTables_length select:focus {
-    border-color: #0aa64a !important;
-    box-shadow: 0 0 0 3px rgba(10, 166, 74, 0.12) !important;
+    border-color: #173E32 !important;
+    box-shadow: 0 0 0 3px rgba(23, 62, 50, 0.12) !important;
 }
 
 .dataTables_info {
@@ -853,12 +869,12 @@ table.dataTable tbody tr:hover {
 
 .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
     background: #eef4ef !important;
-    color: #16241b !important;
+    color: #173E32 !important;
 }
 
 .dataTables_wrapper .dataTables_paginate .paginate_button.current {
-    background: #e7f8ef !important;
-    color: #0aa64a !important;
+    background: #DDF49B !important;
+    color: #173E32 !important;
     font-weight: 700;
 }
 
@@ -884,7 +900,7 @@ table.dataTable tbody tr:hover {
 .modal .modal-content {
     border: none !important;
     border-radius: 20px !important;
-    box-shadow: 0 24px 60px rgba(18, 54, 36, 0.22) !important;
+    box-shadow: 0 24px 60px rgba(23, 62, 50, 0.22) !important;
     overflow: hidden;
 }
 
@@ -894,10 +910,10 @@ table.dataTable tbody tr:hover {
 }
 
 .modal .modal-header h3 {
-    font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     font-size: 18px !important;
     font-weight: 700 !important;
-    color: #16241b !important;
+    color: #173E32 !important;
 }
 
 .modal .modal-body {
@@ -916,7 +932,7 @@ table.dataTable tbody tr:hover {
 }
 
 .modal-close:hover {
-    color: #16241b !important;
+    color: #173E32 !important;
 }
 
 /* ================================================================
@@ -934,7 +950,7 @@ table.dataTable tbody tr:hover {
     border-left-width: 0 !important;
     border-left-style: none !important;
     box-shadow: none !important;
-    color: #0aa64a !important;
+    color: #173E32 !important;
     font-weight: 600 !important;
 }
 
@@ -942,7 +958,7 @@ table.dataTable tbody tr:hover {
     .sidebar .nav-item.has-submenu.active-parent .nav-icon,
     .sidebar .nav-item.has-submenu.active .chevron,
     .sidebar .nav-item.has-submenu.active-parent .chevron {
-        color: #0aa64a !important;
+        color: #173E32 !important;
     }
 
 /* ---------- Pagination: rounded squares, equal size & spacing ---------- */
@@ -974,11 +990,11 @@ table.dataTable tbody tr:hover {
 .btn-save,
 .btn-primary.btn-emerald,
 .btn-compact-apply {
-    background: #0aa64a !important;
-    border: 1px solid #0aa64a !important;
+    background: #173E32 !important;
+    border: 1px solid #173E32 !important;
     color: #ffffff !important;
     border-radius: 999px !important;
-    box-shadow: 0 6px 16px rgba(10, 166, 74, 0.25) !important;
+    box-shadow: 0 6px 16px rgba(23, 62, 50, 0.25) !important;
     font-weight: 600 !important;
 }
 
@@ -987,8 +1003,8 @@ table.dataTable tbody tr:hover {
     .btn-save:hover,
     .btn-primary.btn-emerald:hover,
     .btn-compact-apply:hover {
-        background: #078a3e !important;
-        border-color: #078a3e !important;
+        background: #102c23 !important;
+        border-color: #102c23 !important;
         color: #ffffff !important;
     }
 
@@ -996,7 +1012,7 @@ table.dataTable tbody tr:hover {
 .btn-compact-clear {
     background: #ffffff !important;
     border: 1px solid #e0e7e1 !important;
-    color: #22312a !important;
+    color: #173E32 !important;
     border-radius: 999px !important;
     box-shadow: none !important;
     font-weight: 600 !important;
@@ -1006,7 +1022,7 @@ table.dataTable tbody tr:hover {
     .btn-compact-clear:hover {
         background: #f2f7f3 !important;
         border-color: #cfdcd2 !important;
-        color: #22312a !important;
+        color: #173E32 !important;
     }
 
 .btn-danger {
@@ -1040,8 +1056,8 @@ table.dataTable tbody tr:hover {
 }
 
     .action-btn.edit {
-        background: #e7f8ef !important;
-        color: #078a3e !important;
+        background: #edf3ee !important;
+        color: #102c23 !important;
     }
 
     .action-btn.view {
@@ -1074,35 +1090,52 @@ table.dataTable tbody tr:hover {
 
 .badge-light-primary,
 .badge-green,
+.badge-success,
 .status-badge.active,
 .status-badge.completed {
-    background: #e7f8ef !important;
-    color: #078a3e !important;
+    background: #DDF49B !important;
+    color: #173E32 !important;
+    border: 1px solid #C7D9C8 !important;
 }
 
 .badge-light-warning,
 .badge-orange,
-.status-badge.preparing {
-    background: #fff4e0 !important;
-    color: #b97e10 !important;
+.badge-warning,
+.status-badge.preparing,
+.status-badge.pending {
+    background: #fef3c7 !important;
+    color: #92400e !important;
+    border: 1px solid #fde68a !important;
 }
 
 .badge-light-info,
 .badge-info,
 .status-badge.new {
-    background: #e3f0ff !important;
-    color: #2f7de1 !important;
+    background: #edf3ee !important;
+    color: #173E32 !important;
+    border: 1px solid #C7D9C8 !important;
+}
+
+.status-badge.delivery {
+    background: #173E32 !important;
+    color: #DDF49B !important;
+    border: 1px solid #173E32 !important;
 }
 
 .badge-light-secondary,
 .badge-neutral {
-    background: #eef2ef !important;
-    color: #5a6d61 !important;
+    background: #f4f7f4 !important;
+    color: #173E32 !important;
+    border: 1px solid #C7D9C8 !important;
 }
 
-.status-badge.inactive {
+.badge-danger,
+.status-badge.inactive,
+.status-badge.cancelled,
+.status-badge.danger {
     background: #fdecec !important;
-    color: #d13438 !important;
+    color: #b91c1c !important;
+    border: 1px solid #fecaca !important;
 }
 
 .status-badge {
@@ -1110,7 +1143,9 @@ table.dataTable tbody tr:hover {
     padding: 4px 11px !important;
     font-size: 12px !important;
     font-weight: 600 !important;
-    border: none !important;
+    background: #f4f7f4;
+    color: #173E32;
+    border: 1px solid #C7D9C8;
     box-shadow: none !important;
 }
 
@@ -1146,8 +1181,26 @@ table.dataTable tbody tr:hover {
     }
 
     .sidebar.collapsed .sidebar-header {
+        flex-direction: column !important;
+        align-items: center !important;
         justify-content: center !important;
-        padding: 20px 8px 14px !important;
+        gap: 10px !important;
+        padding: 16px 8px 10px !important;
+    }
+
+    .sidebar.collapsed .logo-icon {
+        display: block !important;
+    }
+
+    .sidebar.collapsed .nav-item.active,
+    .sidebar.collapsed .nav-item.has-submenu.active-parent {
+        background: #DDF49B !important;
+        color: #173E32 !important;
+    }
+
+    .sidebar.collapsed .nav-item.active .nav-icon,
+    .sidebar.collapsed .nav-item.has-submenu.active-parent .nav-icon {
+        color: #173E32 !important;
     }
 
 /* ================================================================
@@ -1163,7 +1216,7 @@ table.dataTable tbody tr:hover {
 /* First column reads as the item name, like the sample */
 table.dataTable tbody td:first-child {
     font-weight: 600 !important;
-    color: #22312a !important;
+    color: #173E32 !important;
 }
 
 /* ---------- Card toolbar: length (left, subtle) + search pill (right) ---------- */
@@ -1205,7 +1258,7 @@ table.dataTable tbody td:first-child {
     }
 
         .dataTables_wrapper .dataTables_filter input:focus {
-            box-shadow: 0 0 0 3px rgba(10, 166, 74, 0.12) !important;
+            box-shadow: 0 0 0 3px rgba(23, 62, 50, 0.12) !important;
         }
 
 /* ---------- Pagination footer, exactly like the sample:
@@ -1238,13 +1291,13 @@ table.dataTable tbody td:first-child {
 
         .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
             background: #f2f7f3 !important;
-            color: #22312a !important;
+            color: #173E32 !important;
         }
 
         .dataTables_wrapper .dataTables_paginate .paginate_button.current,
         .dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
-            background: #e7f8ef !important;
-            color: #078a3e !important;
+            background: #edf3ee !important;
+            color: #102c23 !important;
             border-radius: 999px !important;
             font-weight: 700 !important;
         }
@@ -1252,7 +1305,7 @@ table.dataTable tbody td:first-child {
         .dataTables_wrapper .dataTables_paginate .paginate_button.previous,
         .dataTables_wrapper .dataTables_paginate .paginate_button.next {
             background: #ffffff !important;
-            border: 1px solid #e6eee8 !important;
+            border: 1px solid #C7D9C8 !important;
             border-radius: 999px !important;
             height: 40px !important;
             padding: 0 18px !important;

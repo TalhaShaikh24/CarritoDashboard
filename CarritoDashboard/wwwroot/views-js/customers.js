@@ -34,13 +34,15 @@ $(document).ready(() => {
                     data: 'fullName',
                     render: (d, type, row) => {
                         const name = d || 'N/A';
-                        const initials = name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
-                        const photo = row.profilePhotoFilePath
-                            ? (row.profilePhotoFilePath.startsWith('http') ? row.profilePhotoFilePath : `${baseApiUrl}/${row.profilePhotoFilePath}`)
+                        const initials = name.trim().split(/\s+/).filter(Boolean).map(n => n[0]).join('').substring(0, 2).toUpperCase() || 'C';
+                        const rawPhoto = (row.profilePhotoFilePath || '').trim();
+                        const photo = (rawPhoto && rawPhoto.toLowerCase() !== 'null')
+                            ? (rawPhoto.startsWith('http') ? rawPhoto : `${baseApiUrl}/${rawPhoto.replace(/^\/+/, '')}`)
                             : null;
+                        const fallbackHtml = `<div style="width: 36px; height: 36px; border-radius: 50%; background: #173E32; color: #DDF49B; display: ${photo ? 'none' : 'flex'}; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex-shrink: 0;">${initials}</div>`;
                         const avatarHtml = photo
-                            ? `<img src="${photo}" alt="${name}" style="width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 1px solid #e2e8f0; flex-shrink: 0;" onerror="this.style.display='none';">`
-                            : `<div style="width: 36px; height: 36px; border-radius: 50%; background: #e0f2fe; color: #0284c7; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex-shrink: 0;">${initials}</div>`;
+                            ? `<img src="${photo}" alt="${name}" style="width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 1px solid #C7D9C8; flex-shrink: 0;" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='flex';">${fallbackHtml}`
+                            : fallbackHtml;
                         return `
                             <div style="display: flex; align-items: center; gap: 10px;">
                                 ${avatarHtml}
@@ -62,16 +64,21 @@ $(document).ready(() => {
                     data: null,
                     orderable: false,
                     className: 'text-center',
-                    render: (data, type, row) => `
+                    render: (data, type, row) => {
+                        const isSk = typeof AuthHelper !== 'undefined' && AuthHelper.isStorekeeper();
+                        const editBtn = isSk ? `
+                            <button class="action-btn edit" data-type="customer" data-id="${row.userId}" data-customerId="${row.id}">
+                                <i style="width: 18px;" data-lucide="square-pen"></i>
+                            </button>` : '';
+                        return `
                         <div class="action-btns">
                             <button class="action-btn view" data-type="customer" data-id="${row.userId}" data-customerId="${row.id}">
                                 <i style="width: 18px;" data-lucide="eye"></i>
                             </button>
-                            <button class="action-btn edit" data-type="customer" data-id="${row.userId}" data-customerId="${row.id}">
-                                <i style="width: 18px;" data-lucide="square-pen"></i>
-                            </button>
+                            ${editBtn}
                         </div>
-                    `
+                    `;
+                    }
                 }
             ],
             processing: true,
@@ -221,22 +228,24 @@ $(document).ready(() => {
 
     // Event handlers
     $(document).on('click', '.action-btn.view[data-type="customer"]', function () {
-      
+
         const customerId = $(this).data('customerid');
 
         getCustomerDetails(customerId).then(customer => {
             const user = customer.user || customer || {};
             const photoUrl = p => p ? (p.startsWith('http') ? p : `${baseApiUrl}/${p}`) : null;
             const active = user.isActive !== false && user.isActive !== 0;
-            const initials = (user.fullName || 'C').split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+            const initials = (user.fullName || 'C').trim().split(/\s+/).filter(Boolean).map(n => n[0]).join('').substring(0, 2).toUpperCase() || 'C';
             const esc = str => str ? String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') : '';
             const joinedFormatted = user.createdAt ? new Date(user.createdAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '-';
             const updatedFormatted = user.updatedAt ? new Date(user.updatedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Never';
-            const avatarSrc = photoUrl(customer.profilePhotoFilePath);
+            const rawAvatar = (customer.profilePhotoFilePath || '').trim();
+            const avatarSrc = (rawAvatar && rawAvatar.toLowerCase() !== 'null') ? photoUrl(rawAvatar) : null;
 
+            const avatarFallback = `<div style="width: 50px; height: 50px; border-radius: 50%; background: #173E32; color: #DDF49B; display: ${avatarSrc ? 'none' : 'flex'}; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; flex-shrink: 0;">${esc(initials)}</div>`;
             const avatarHtml = avatarSrc
-                ? `<img src="${avatarSrc}" alt="${esc(user.fullName)}" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 2px solid #e2e8f0; flex-shrink: 0;">`
-                : `<div style="width: 50px; height: 50px; border-radius: 50%; background: #0284c7; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; flex-shrink: 0;">${initials}</div>`;
+                ? `<img src="${avatarSrc}" alt="${esc(user.fullName)}" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 2px solid #C7D9C8; flex-shrink: 0;" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='flex';">${avatarFallback}`
+                : avatarFallback;
 
             let addressesHtml = '<p style="color: #64748b; font-size: 13px; margin: 0;">No addresses added yet.</p>';
             if (customer.addresses?.length > 0) {

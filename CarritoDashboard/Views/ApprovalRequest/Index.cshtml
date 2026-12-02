@@ -1,0 +1,73 @@
+@{
+    ViewData["Title"] = "Approvals";
+}
+
+<div class="module" id="module-approvals">
+    <div class="module-header">
+        <div class="approval-filters-left">
+            <div class="search-bar">
+                <i class="approval-search-icon" data-lucide="search"></i>
+                <input type="text" placeholder="Search approvals..." id="approvalSearch">
+            </div>
+
+            <div class="filter-tabs" id="approvalStatusTabs">
+                <button type="button" class="filter-tab active" data-status="">All</button>
+                <button type="button" class="filter-tab" data-status="1">Pending</button>
+                <button type="button" class="filter-tab" data-status="2">Approved</button>
+                <button type="button" class="filter-tab" data-status="3">Rejected</button>
+            </div>
+        </div>
+
+        <div class="module-header-right">
+            <select class="form-control approval-filter-select" id="filterEntityType">
+                <option value="">All Entities</option>
+                <option value="1">Storekeeper</option>
+                <option value="2">Rider</option>
+            </select>
+
+            <select class="form-control approval-filter-select" id="filterRequestType">
+                <option value="">All Request Types</option>
+                <option value="1">Signup</option>
+                <option value="2">Profile Update</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table" id="approvalRequestsTable">
+            <thead>
+                <tr>
+                    <th>Request ID</th>
+                    <th>Entity</th>
+                    <th>Request Type</th>
+                    <th>Applicant / Summary</th>
+                    <th>Status</th>
+                    <th>Submitted</th>
+                    <th>Reviewed By</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Centered Approval Detail & Review Modal -->
+<div class="modal" id="approvalDetailModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-content modal-xl approval-modal-content">
+        <div class="modal-header">
+            <h3 id="approvalModalTitle">Approval Request Details</h3>
+            <button type="button" class="close-btn approval-modal-close" id="btnCloseApprovalModal" aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-body approval-modal-body" id="approvalModalBody">
+            <!-- Populated dynamically -->
+        </div>
+        <div class="modal-footer approval-modal-footer" id="approvalModalFooter">
+            <!-- Populated dynamically -->
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="~/views-js/approvalRequests.js" asp-append-version="true"></script>
+}
