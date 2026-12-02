@@ -125,6 +125,7 @@ const AuthHelper = (function () {
         } else {
             const path = window.location.pathname.toLowerCase().replace(/\/$/, '') || '/';
             const storekeeperOnlyPaths = [
+                '/pos', '/pos/index',
                 '/storeemployee', '/storeemployee/index',
                 '/storerider', '/storerider/index'
             ];

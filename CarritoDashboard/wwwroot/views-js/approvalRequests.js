@@ -262,7 +262,7 @@ function buildPayloadTableHtml(req) {
     const rowsHtml = keys.map(k => {
         const oldValStr = oldObj ? formatFieldValue(oldObj[k]) : null;
         const newValStr = formatFieldValue(newObj[k]);
-        const isChanged = oldObj && oldValStr !== newValStr;
+        const isChanged = oldObj && oldValStr !== newValStr && newValStr !== "-";
         if (oldObj) {
             return `
                 <tr class="${isChanged ? 'approval-diff-changed' : ''}">
@@ -385,7 +385,7 @@ function initializeApprovalTable() {
                 }
             }
         ],
-        order: [[0, 'desc']],
+        order: false,
         pageLength: 10,
         lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
         language: {

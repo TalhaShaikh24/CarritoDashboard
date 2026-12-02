@@ -102,7 +102,7 @@
                 </div>
 
                 <!-- POS Terminal -->
-                <a class="nav-item @Html.IsActive("Pos")" data-module="pos" data-storekeeper="true" href="@Url.Action("Index", "Pos")">
+                <a class="nav-item @Html.IsActive("Pos")" data-module="pos" data-storekeeper="true" data-storekeeper-only="true" href="@Url.Action("Index", "Pos")">
                     <i class="nav-icon" data-lucide="scan-barcode"></i>
                     <span class="nav-label">Point of Sale (POS)</span>
                 </a>
@@ -132,6 +132,7 @@
                         <a class="submenu-item @Html.IsActive("Customer")" data-module="customers" href="@Url.Action("Index", "Customer")">Customers</a>
                         <a class="submenu-item @Html.IsActive("Rider")" data-module="riders" href="@Url.Action("Index", "Rider")">Riders</a>
                         <a class="submenu-item @Html.IsActive("Storekeeper")" data-module="storekeepers" href="@Url.Action("Index", "Storekeeper")">Storekeepers</a>
+                        <a class="submenu-item @Html.IsActive("ApprovalRequest")" data-module="approvalRequests" href="@Url.Action("Index", "ApprovalRequest")">Approval Requests</a>
                         <a class="submenu-item @Html.IsActive("StoreEmployee")" data-module="storeEmployee" data-storekeeper="true" data-storekeeper-only="true" href="@Url.Action("Index", "StoreEmployee")">Store Employees</a>
                         <a class="submenu-item @Html.IsActive("StoreRider")" data-module="storeRider" data-storekeeper="true" data-storekeeper-only="true" href="@Url.Action("Index", "StoreRider")">Store Riders</a>
                     </div>
