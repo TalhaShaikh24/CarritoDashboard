@@ -8,6 +8,7 @@
             message: "Are you sure?",
             confirmText: "Yes",
             cancelText: "Cancel",
+            danger: false,
             onConfirm: function () {},
             onCancel: function () {}
         }, options);
@@ -15,11 +16,14 @@
         // Remove existing dialog if any
         $("#confirmOverlay").remove();
 
+        const iconClass = settings.danger ? 'confirm-icon danger' : 'confirm-icon';
+        const confirmBtnClass = settings.danger ? 'btn-danger' : 'btn-primary';
+
         // Create HTML dynamically
         const dialogHTML = `
         <div class="confirm-dialog-overlay open" id="confirmOverlay">
             <div class="confirm-dialog">
-                <div class="confirm-icon">
+                <div class="${iconClass}">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
                         viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -32,7 +36,7 @@
                 <p class="confirm-message">${settings.message}</p>
                 <div class="confirm-buttons">
                     <button class="btn-outline" id="confirmCancel">${settings.cancelText}</button>
-                    <button class="btn-danger" id="confirmOk">${settings.confirmText}</button>
+                    <button class="${confirmBtnClass}" id="confirmOk">${settings.confirmText}</button>
                 </div>
             </div>
         </div>`;
