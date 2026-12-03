@@ -55,8 +55,8 @@ $(document).ready(() => {
                 { data: 'phone', render: d => `<span class="text-muted">${d || 'N/A'}</span>` },
                 {
                     data: 'isActive',
-                    render: data => {
-                        const isActive = data !== false;
+                    render: function (data) {
+                        const isActive = data === 1;
                         return `<span class="status-badge ${isActive ? 'active' : 'inactive'}">${isActive ? 'Active' : 'Inactive'}</span>`;
                     }
                 },
@@ -65,19 +65,22 @@ $(document).ready(() => {
                     orderable: false,
                     className: 'text-center',
                     render: (data, type, row) => {
-                        const isSk = typeof AuthHelper !== 'undefined' && AuthHelper.isStorekeeper();
-                        const editBtn = isSk ? `
-                            <button class="action-btn edit" data-type="customer" data-id="${row.userId}" data-customerId="${row.id}">
-                                <i style="width: 18px;" data-lucide="square-pen"></i>
-                            </button>` : '';
-                        return `
-                        <div class="action-btns">
-                            <button class="action-btn view" data-type="customer" data-id="${row.userId}" data-customerId="${row.id}">
-                                <i style="width: 18px;" data-lucide="eye"></i>
-                            </button>
-                            ${editBtn}
-                        </div>
-                    `;
+                        const isActive = row.isActive === 1 || row.isActive === true;
+                        return renderActionDropdown([
+                            {
+                                label: 'View Details',
+                                icon: 'eye',
+                                className: 'js-customer-view',
+                                attrs: { 'data-id': row.userId, 'data-customerId': row.id }
+                            },
+                            {
+                                label: isActive ? 'Deactivate' : 'Activate',
+                                icon: isActive ? 'user-x' : 'user-check',
+                                className: 'js-customer-toggle-active',
+                                danger: isActive,
+                                attrs: { 'data-customerId': row.id, 'data-active': isActive ? '1' : '0' }
+                            }
+                        ]);
                     }
                 }
             ],
@@ -95,7 +98,6 @@ $(document).ready(() => {
                 }
             },
             drawCallback: () => lucide?.createIcons(),
-            order: [[0, 'asc']]
         });
     }
 
@@ -226,8 +228,28 @@ $(document).ready(() => {
         });
     }
 
+    function toggleCustomerActive(customerId, nextIsActive) {
+        const formData = new FormData();
+        formData.append('IsActive', String(nextIsActive));
+
+        ajaxRequest({
+            url: `${baseApiUrl}/api/Customer/${customerId}`,
+            method: 'PUT',
+            data: formData,
+            processData: false,
+            contentType: false,
+            showMessage: true,
+            onSuccess: response => {
+                if (response && response.status === 200) {
+                    delete customerDetailsCache[customerId];
+                    customersTable.ajax.reload(null, false);
+                }
+            }
+        });
+    }
+
     // Event handlers
-    $(document).on('click', '.action-btn.view[data-type="customer"]', function () {
+    $(document).on('click', '.action-btn.view[data-type="customer"], .js-customer-view', function () {
 
         const customerId = $(this).data('customerid');
 
@@ -314,8 +336,14 @@ $(document).ready(() => {
         });
     });
 
-    $(document).on('click', '.action-btn.edit[data-type="customer"]', function () {
+    $(document).on('click', '.action-btn.edit[data-type="customer"], .js-customer-edit', function () {
         editCustomer($(this).data('customerid'));
+    });
+
+    $(document).on('click', '.js-customer-toggle-active', function () {
+        const customerId = $(this).data('customerid');
+        const nextIsActive = String($(this).data('active')) !== '1';
+        confirmStatusToggle('customer', nextIsActive, () => toggleCustomerActive(customerId, nextIsActive));
     });
 
     initializeDataTable();

@@ -47,7 +47,8 @@ function initializeDataTable() {
             {
                 data: 'isActive',
                 render: function (data) {
-                    return `<span class="status-badge ${data ? 'active' : 'inactive'}">${data ? 'Active' : 'Inactive'}</span>`;
+                    const isActive = data === 1;
+                    return `<span class="status-badge ${isActive ? 'active' : 'inactive'}">${isActive ? 'Active' : 'Inactive'}</span>`;
                 }
             },
             {

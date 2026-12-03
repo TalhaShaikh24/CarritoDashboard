@@ -72,7 +72,7 @@
                 var isInventoryActive = Html.IsActive("Inventory") == "active" || Html.IsActive("InventoryBrand") == "active" || Html.IsActive("InventoryCategory") == "active" || Html.IsActive("Supplier") == "active" || Html.IsActive("PurchaseOrder") == "active" || Html.IsActive("TaxRate") == "active" || Html.IsActive("InventoryUnit") == "active" || Html.IsActive("InventoryTransaction") == "active";
                 var isUsersActive = Html.IsActive("Admin") == "active" || Html.IsActive("Customer") == "active" || Html.IsActive("Rider") == "active" || Html.IsActive("Storekeeper") == "active" || Html.IsActive("StoreEmployee") == "active" || Html.IsActive("StoreRider") == "active";
                 var isSupportActive = Html.IsActive("Offer") == "active" || Html.IsActive("Ticket") == "active" || Html.IsActive("Faq") == "active";
-                var isAccessActive = Html.IsActive("Role") == "active" || Html.IsActive("Permission") == "active" || Html.IsActive("ActivityLog") == "active";
+                var isAccessActive = Html.IsActive("Role") == "active" || Html.IsActive("ActivityLog") == "active";
             }
 
             <nav class="sidebar-nav">
@@ -160,8 +160,8 @@
                         <i class="chevron nav-icon" data-lucide="chevron-down"></i>
                     </div>
                     <div class="submenu @(isAccessActive ? "open" : "")" id="submenu-access">
-                        <a class="submenu-item @Html.IsActive("Role")" data-module="roles" href="@Url.Action("Index", "Role")">Roles</a>
-                        <a class="submenu-item @Html.IsActive("Permission")" data-module="permissions" href="@Url.Action("Index", "Permission")">Permissions</a>
+                        <a class="submenu-item @Html.IsActive("Role", "SystemRoles")" data-module="roles" href="@Url.Action("SystemRoles", "Role")">System Roles</a>
+                        <a class="submenu-item @Html.IsActive("Role", "AdminRoles")" data-module="roles" href="@Url.Action("AdminRoles", "Role")">Admin Roles</a>
                         <a class="submenu-item @Html.IsActive("ActivityLog")" data-module="activityLog" href="@Url.Action("Index", "ActivityLog")">Activity Log</a>
                     </div>
                 </div>
@@ -235,7 +235,6 @@
             document.write('<script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.js"><\/script>');
         }
     </script>
-    <script src="~/views-js/permissions.js"></script>
     <script src="~/js/auth-helper.js" asp-append-version="true"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script src="~/js/confirmationpopup.js"></script>

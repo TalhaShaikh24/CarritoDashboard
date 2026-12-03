@@ -227,10 +227,10 @@ function initializeDataTable() {
                 render: d => d ? `<span style="color: #475569; font-weight: 500;">${escapeHtml(d)}</span>` : '<span style="color: #94a3b8;">-</span>'
             },
             {
-                data: 'status',
+                data: 'isActive',
                 render: function (data) {
-                    const active = (data === 1 || data === '1' || data === true);
-                    return `<span class="status-badge ${active ? 'active' : 'inactive'}">${active ? 'Active' : 'Inactive'}</span>`;
+                    const isActive = data === 1;
+                    return `<span class="status-badge ${isActive ? 'active' : 'inactive'}">${isActive ? 'Active' : 'Inactive'}</span>`;
                 }
             },
             {

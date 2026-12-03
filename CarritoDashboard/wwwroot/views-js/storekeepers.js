@@ -103,19 +103,22 @@ function initializeDataTable() {
                 orderable: false,
                 className: 'text-center',
                 render: function (data, type, row) {
-                    const isSk = typeof AuthHelper !== 'undefined' && AuthHelper.isStorekeeper();
-                    const editBtn = isSk ? `
-                                <button class="action-btn edit" data-type="storekeeper" data-id="${row.userId}" data-storekeeperId="${row.id}">
-                                    <i style="width: 18px;" data-lucide="square-pen"></i>
-                                </button>` : '';
-                    return `
-                            <div class="action-btns">
-                                <button class="action-btn view" data-type="storekeeper" data-id="${row.userId}" data-storekeeperId="${row.id}">
-                                    <i style="width: 18px;" data-lucide="eye"></i>
-                                </button>
-                                ${editBtn}
-                            </div>
-                        `;
+                    const isActive = row.isActive === 1 || row.isActive === true;
+                    return renderActionDropdown([
+                        {
+                            label: 'View Details',
+                            icon: 'eye',
+                            className: 'js-storekeeper-view',
+                            attrs: { 'data-id': row.userId, 'data-storekeeperId': row.id }
+                        },
+                        {
+                            label: isActive ? 'Deactivate' : 'Activate',
+                            icon: isActive ? 'user-x' : 'user-check',
+                            className: 'js-storekeeper-toggle-active',
+                            danger: isActive,
+                            attrs: { 'data-storekeeperId': row.id, 'data-active': isActive ? '1' : '0' }
+                        }
+                    ]);
                 }
             }
         ],
@@ -295,7 +298,7 @@ function updateStorekeeper(storekeeperId) {
     showNotification("Updating storekeeper...", "info");
 
     ajaxRequest({
-        url: `${baseApiUrl}/api/Storekeeper/${storekeeperId}`,
+        url: `${baseApiUrl}/api/Storekeeper/${storekeeperId}/update`,
         method: 'PUT',
         data: formData,
         processData: false,
@@ -311,8 +314,28 @@ function updateStorekeeper(storekeeperId) {
     });
 }
 
+function toggleStorekeeperActive(storekeeperId, nextIsActive) {
+    const formData = new FormData();
+    formData.append('IsActive', String(nextIsActive));
+
+    ajaxRequest({
+        url: `${baseApiUrl}/api/Storekeeper/${storekeeperId}/update`,
+        method: 'PUT',
+        data: formData,
+        processData: false,
+        contentType: false,
+        showMessage: true,
+        onSuccess: (response) => {
+            if (response && (response.status === 200 || response.statusCode === 200)) {
+                delete storekeeperDetailsCache[storekeeperId];
+                storekeepersTable.ajax.reload(null, false);
+            }
+        }
+    });
+}
+
 // Event Listeners
-$(document).on('click', '.action-btn.view[data-type="storekeeper"]', function () {
+$(document).on('click', '.action-btn.view[data-type="storekeeper"], .js-storekeeper-view', function () {
     const storekeeperId = $(this).data('storekeeperid');
 
     getStorekeeperDetails(storekeeperId).then(sk => {
@@ -409,9 +432,15 @@ $(document).on('click', '.action-btn.view[data-type="storekeeper"]', function ()
     });
 });
 
-$(document).on('click', '.action-btn.edit[data-type="storekeeper"]', function () {
+$(document).on('click', '.action-btn.edit[data-type="storekeeper"], .js-storekeeper-edit', function () {
     debugger
     editStorekeeper($(this).data('storekeeperid'));
+});
+
+$(document).on('click', '.js-storekeeper-toggle-active', function () {
+    const storekeeperId = $(this).data('storekeeperid');
+    const nextIsActive = String($(this).data('active')) !== '1';
+    confirmStatusToggle('storekeeper', nextIsActive, () => toggleStorekeeperActive(storekeeperId, nextIsActive));
 });
 
 // Auto-format CNIC input (12345-1234567-1)
