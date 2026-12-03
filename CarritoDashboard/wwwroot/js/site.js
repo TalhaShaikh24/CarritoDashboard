@@ -175,6 +175,35 @@ function showNotification(message, type = "info", statusCode = null, customTitle
 
 
 
+// Reusable Action Dropdown Component
+window.renderActionDropdown = function (items) {
+    if (!Array.isArray(items) || items.length === 0) return '';
+    const escAttr = v => String(v ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    const menuItemsHtml = items.map(item => {
+        const extraClass = [item.className || '', item.danger ? 'danger' : ''].filter(Boolean).join(' ');
+        const attrsHtml = item.attrs
+            ? Object.entries(item.attrs).map(([k, v]) => `${k}="${escAttr(v)}"`).join(' ')
+            : '';
+        const iconHtml = item.icon ? `<i data-lucide="${escAttr(item.icon)}" class="action-dropdown-item-icon"></i>` : '';
+        return `<button type="button" class="dropdown-item ${extraClass}" ${attrsHtml}>${iconHtml}<span>${escAttr(item.label)}</span></button>`;
+    }).join('');
+
+    return `
+        <div class="dropdown action-dropdown">
+            <button type="button" class="dropdown-toggle action-dropdown-trigger" title="Actions" aria-haspopup="true" aria-expanded="false">
+                <i data-lucide="more-horizontal" class="action-dropdown-trigger-icon"></i>
+            </button>
+            <div class="dropdown-menu action-dropdown-menu">
+                ${menuItemsHtml}
+            </div>
+        </div>
+    `;
+};
+
 // Initialize dropdown toggle
 $(document).on('click', '.dropdown-toggle', function (e) {
 
@@ -185,12 +214,37 @@ $(document).on('click', '.dropdown-toggle', function (e) {
     $dropdown.toggleClass('show'); // Toggle the clicked dropdown
 });
 
-// Close dropdown when clicking outside
+// Close dropdown when clicking an item or outside
+$(document).on('click', '.dropdown-menu .dropdown-item', function () {
+    $('.dropdown-menu').removeClass('show');
+});
+
 $(document).on('click', function (e) {
     if (!$(e.target).closest('.dropdown').length) {
         $('.dropdown-menu').removeClass('show');
     }
 });
+
+// Reusable Activate / Deactivate Confirmation Helper
+window.confirmStatusToggle = function (entityLabel, nextIsActive, onConfirm) {
+    const actionLabel = nextIsActive ? 'Activate' : 'Deactivate';
+    const title = `Confirm ${actionLabel}`;
+    const message = `Are you sure you want to ${actionLabel.toLowerCase()} this ${entityLabel}?`;
+    if (typeof $.confirmDialog === 'function') {
+        $.confirmDialog({
+            title: title,
+            message: message,
+            confirmText: `Yes, ${actionLabel}`,
+            cancelText: "Cancel",
+            danger: !nextIsActive,
+            onConfirm: () => {
+                if (typeof onConfirm === 'function') onConfirm();
+            }
+        });
+    } else if (confirm(message)) {
+        if (typeof onConfirm === 'function') onConfirm();
+    }
+};
 
 // Logout handler with confirmation
 $(document).on('click', '.logout-btn, #sidebarLogoutBtn', function (e) {

@@ -1,17 +1,41 @@
 let rolesData = [];
+let systemRolesData = [];
+let adminRolesData = [];
+let activeRoleType = 1; // 1 = System, 2 = Admin
 let allPermissions = [];
 let modules = [];
 let actionColumns = ["View", "Create", "Update", "Delete"];
 
+const ROLE_TYPE = {
+    SYSTEM: 1,
+    ADMIN: 2
+};
+
 const STANDARD_ACTION_ORDER = ["View", "Create", "Update", "Delete"];
 
 $(document).ready(() => {
+    const pageType = parseInt($('#module-roles').data('active-roletype'), 10);
+    activeRoleType = (pageType === ROLE_TYPE.ADMIN) ? ROLE_TYPE.ADMIN : ROLE_TYPE.SYSTEM;
+    syncRoleTypeUI();
     loadAllPermissions(() => {
         loadRoles();
     });
 });
 
-$('#btnAddNewRole').click(() => openCreateModal());
+function syncRoleTypeUI() {
+    if (activeRoleType === ROLE_TYPE.ADMIN) {
+        $('#btnAddNewRole').show();
+        $('#roleMatrixCard').show();
+    } else {
+        $('#btnAddNewRole').hide();
+        $('#roleMatrixCard').hide();
+    }
+}
+
+$('#btnAddNewRole').click(() => {
+    if (activeRoleType !== ROLE_TYPE.ADMIN) return;
+    openCreateModal();
+});
 $(document).on('click', '#btnRefreshMatrix', () => {
     loadAllPermissions(() => {
         loadRoles();
@@ -60,23 +84,60 @@ function loadAllPermissions(callback) {
 }
 
 function loadRoles() {
-    ajaxRequest({
-        url: `${baseApiUrl}/api/Role`,
-        method: 'GET',
-        showMessage: false,
-        onSuccess: (response) => {
-            if (response.status === 200 && response.data) {
-                rolesData = response.data;
-                renderRoleCards();
-                renderPermissionMatrix();
-            }
-        }
+    const fetchByType = (roleType) => new Promise((resolve) => {
+        ajaxRequest({
+            url: `${baseApiUrl}/api/Role?roleType=${roleType}`,
+            method: 'GET',
+            showMessage: false,
+            onSuccess: (response) => {
+                if (response && response.status === 200 && Array.isArray(response.data)) {
+                    resolve(response.data);
+                } else {
+                    resolve([]);
+                }
+            },
+            onError: () => resolve([])
+        });
+    });
+
+    Promise.all([
+        fetchByType(ROLE_TYPE.SYSTEM),
+        fetchByType(ROLE_TYPE.ADMIN)
+    ]).then(([sysRoles, admRoles]) => {
+        systemRolesData = sysRoles;
+        adminRolesData = admRoles;
+        rolesData = activeRoleType === ROLE_TYPE.SYSTEM ? systemRolesData : adminRolesData;
+        renderRoleCards();
+        renderPermissionMatrix();
     });
 }
 
 function renderRoleCards() {
+    const currentRoles = activeRoleType === ROLE_TYPE.SYSTEM ? systemRolesData : adminRolesData;
+    const isSystemTab = activeRoleType === ROLE_TYPE.SYSTEM;
+
+    if (!currentRoles || currentRoles.length === 0) {
+        $("#rolesGrid").html(`<div class="text-muted" style="grid-column: 1 / -1; text-align: center; padding: 32px; background: #ffffff; border: 1px solid #C7D9C8; border-radius: 14px;">No ${isSystemTab ? 'system' : 'admin'} roles found.</div>`);
+        return;
+    }
+
     let html = "";
-    rolesData.forEach(role => {
+    currentRoles.forEach(role => {
+        if (isSystemTab) {
+            html += `
+                <div class="role-card">
+                    <div class="role-card-header">
+                        <div>
+                            <h3 class="role-name">${role.name}</h3>
+                            <p class="role-description text-muted">${role.description || 'Built-in system role (read-only).'}</p>
+                        </div>
+                        <span class="status-badge new">System Role</span>
+                    </div>
+                </div>
+            `;
+            return;
+        }
+
         let permTags = "";
         let distinctModules = [];
         if (role.moduleNames) {
@@ -90,8 +151,8 @@ function renderRoleCards() {
 
         const isFullAccess = distinctModules.length >= modules.length && modules.length > 0;
         const tagsDisplay = isFullAccess
-            ? `<span class="permission-tag active" style="background:#dcfce7; color:#15803d; font-weight:700;"><i style="width:13px; vertical-align:middle; margin-right:3px;" data-lucide="shield-check"></i> Full Access (${distinctModules.length} Modules)</span>`
-            : (permTags || `<span style="font-size:0.8em; color:#cbd5e1; font-style:italic;">No active permissions</span>`);
+            ? `<span class="permission-tag active" style="background:#DDF49B; color:#173E32; font-weight:700;"><i style="width:13px; vertical-align:middle; margin-right:3px;" data-lucide="shield-check"></i> Full Access (${distinctModules.length} Modules)</span>`
+            : (permTags || `<span style="font-size:0.8em; color:#94a3b8; font-style:italic;">No active permissions</span>`);
 
         html += `
             <div class="role-card">
@@ -129,6 +190,9 @@ function renderRoleCards() {
 }
 
 function renderPermissionMatrix() {
+    if (activeRoleType !== ROLE_TYPE.ADMIN) {
+        return;
+    }
     if (!modules || modules.length === 0) {
         $("#permissionMatrixHeader").html(`<th class="sticky-col">Role</th><th class="text-center">No modules found</th>`);
         $("#permissionMatrixBody").html(`<tr><td colspan="2" class="text-center text-muted" style="padding: 24px;">No permissions data available</td></tr>`);
@@ -145,9 +209,9 @@ function renderPermissionMatrix() {
     headerHtml += `<th class="text-center sticky-actions">Actions</th>`;
     $("#permissionMatrixHeader").html(headerHtml);
 
-    // Dynamic Body based on each role's module access
+    // Dynamic Body based on Admin roles' module access
     let bodyHtml = "";
-    rolesData.forEach(role => {
+    adminRolesData.forEach(role => {
         const accessibleModules = role.moduleNames
             ? role.moduleNames.split(',').map(m => m.trim().toLowerCase())
             : [];
@@ -339,7 +403,7 @@ function createRoleWithPermissions() {
     ajaxRequest({
         url: `${baseApiUrl}/api/Role`,
         method: 'POST',
-        data: { name, description },
+        data: { name, description, type: ROLE_TYPE.ADMIN },
         showMessage: true,
         onSuccess: (response) => {
             if (response.status === 200) {
@@ -452,7 +516,7 @@ function updateRoleAndPermissions(roleId) {
     ajaxRequest({
         url: `${baseApiUrl}/api/Role/${roleId}`,
         method: 'PUT',
-        data: { name, description },
+        data: { name, description, type: ROLE_TYPE.ADMIN },
         showMessage: true,
         onSuccess: (res) => {
             assignPermissions(roleId, permissionIds, "Permissions assigned successfully!");
@@ -474,6 +538,7 @@ function assignPermissions(roleId, permIds, customSuccessMsg) {
 }
 
 $(document).on('click', '.action-btn.edit, .edit-perms', function () {
+    if (activeRoleType !== ROLE_TYPE.ADMIN) return;
     const id = $(this).data('id');
     ajaxRequest({
         url: `${baseApiUrl}/api/Role/${id}`,
@@ -481,6 +546,10 @@ $(document).on('click', '.action-btn.edit, .edit-perms', function () {
         showMessage: false,
         onSuccess: (res) => {
             if (res.status === 200) {
+                if (Number(res.data?.type) === ROLE_TYPE.SYSTEM) {
+                    showNotification("System roles cannot be edited.", "warning");
+                    return;
+                }
                 openEditModal(res.data);
             }
         }
@@ -488,6 +557,7 @@ $(document).on('click', '.action-btn.edit, .edit-perms', function () {
 });
 
 $(document).on('click', '.action-btn.delete', function () {
+    if (activeRoleType !== ROLE_TYPE.ADMIN) return;
     const id = $(this).data('id');
     $.showConfirm({
         title: "Delete Role",

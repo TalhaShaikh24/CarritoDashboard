@@ -57,7 +57,6 @@ $(document).ready(() => {
                 {
                     data: 'isActive',
                     render: function (data) {
-                        debugger
                         const isActive = data === 1;
                         return `<span class="status-badge ${isActive ? 'active' : 'inactive'}">${isActive ? 'Active' : 'Inactive'}</span>`;
                     }
@@ -67,19 +66,22 @@ $(document).ready(() => {
                     orderable: false,
                     className: 'text-center',
                     render: function (data, type, row) {
-                        const isSk = typeof AuthHelper !== 'undefined' && AuthHelper.isStorekeeper();
-                        const editBtn = isSk ? `
-                                <button class="action-btn edit" data-type="rider" data-id="${row.userId}" data-riderId="${row.id}">
-                                    <i style="width: 18px;" data-lucide="square-pen"></i>
-                                </button>` : '';
-                        return `
-                            <div class="action-btns">
-                                <button class="action-btn view" data-type="rider" data-id="${row.userId}" data-riderId="${row.id}">
-                                    <i style="width: 18px;" data-lucide="eye"></i>
-                                </button>
-                                ${editBtn}
-                            </div>
-                        `;
+                        const isActive = row.isActive === 1 || row.isActive === true;
+                        return renderActionDropdown([
+                            {
+                                label: 'View Details',
+                                icon: 'eye',
+                                className: 'js-rider-view',
+                                attrs: { 'data-id': row.userId, 'data-riderId': row.id }
+                            },
+                            {
+                                label: isActive ? 'Deactivate' : 'Activate',
+                                icon: isActive ? 'user-x' : 'user-check',
+                                className: 'js-rider-toggle-active',
+                                danger: isActive,
+                                attrs: { 'data-riderId': row.id, 'data-active': isActive ? '1' : '0' }
+                            }
+                        ]);
                     }
                 }
             ],
@@ -249,7 +251,7 @@ $(document).ready(() => {
         showNotification("Updating rider...", "info");
 
         ajaxRequest({
-            url: `${baseApiUrl}/api/Rider/${riderId}`,
+            url: `${baseApiUrl}/api/Rider/${riderId}/update`,
             method: 'PUT',
             data: formData,
             showMessage: true,
@@ -263,8 +265,28 @@ $(document).ready(() => {
         });
     }
 
+    function toggleRiderActive(riderId, nextIsActive) {
+        const formData = new FormData();
+        formData.append('IsActive', String(nextIsActive));
+
+        ajaxRequest({
+            url: `${baseApiUrl}/api/Rider/${riderId}/update`,
+            method: 'PUT',
+            data: formData,
+            processData: false,
+            contentType: false,
+            showMessage: true,
+            onSuccess: (response) => {
+                if (response && response.status === 200) {
+                    delete riderDetailsCache[riderId];
+                    ridersTable.ajax.reload(null, false);
+                }
+            }
+        });
+    }
+
     // Button Clicks Functions
-    $(document).on('click', '.action-btn.view[data-type="rider"]', function () {
+    $(document).on('click', '.action-btn.view[data-type="rider"], .js-rider-view', function () {
         const riderId = $(this).data('riderid');
 
         getRiderDetails(riderId).then(riderData => {
@@ -360,9 +382,15 @@ $(document).ready(() => {
         });
     });
 
-    $(document).on('click', '.action-btn.edit[data-type="rider"]', function () {
+    $(document).on('click', '.action-btn.edit[data-type="rider"], .js-rider-edit', function () {
         const riderId = $(this).data('riderid');
         editRider(riderId);
+    });
+
+    $(document).on('click', '.js-rider-toggle-active', function () {
+        const riderId = $(this).data('riderid');
+        const nextIsActive = String($(this).data('active')) !== '1';
+        confirmStatusToggle('rider', nextIsActive, () => toggleRiderActive(riderId, nextIsActive));
     });
 
     initializeDataTable();
