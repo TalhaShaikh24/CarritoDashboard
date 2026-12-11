@@ -360,13 +360,23 @@ $(document).ready(() => {
                         </div>
                     </div>
 
-                    <div>
-                        <h4 style="font-size: 13px; color: #475569; margin: 0 0 8px;">Documents & Photos</h4>
+                    <div style="margin-bottom: 14px;">
+                        <h4 style="font-size: 13px; color: #475569; margin: 0 0 8px;">Bike Photos</h4>
                         <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;">
-                            ${renderDocThumb(r.bikePhotoFilePath, 'Bike Photo')}
-                            ${renderDocThumb(r.licenseFrontPhotoFilePath, 'License Front')}
+                            ${renderDocThumb(r.bikeFrontPhotoFilePath, 'Bike Front')}
+                            ${renderDocThumb(r.bikeBackPhotoFilePath, 'Bike Back')}
+                            ${renderDocThumb(r.bikeLeftPhotoFilePath, 'Bike Left')}
+                            ${renderDocThumb(r.bikeRightPhotoFilePath, 'Bike Right')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <h4 style="font-size: 13px; color: #475569; margin: 0 0 8px;">Documents &amp; Identity</h4>
+                        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;">
                             ${renderDocThumb(r.nicFrontPhotoFilePath, 'NIC Front')}
                             ${renderDocThumb(r.nicBackPhotoFilePath, 'NIC Back')}
+                            ${renderDocThumb(r.licenseFrontPhotoFilePath, 'License Front')}
+                            ${renderDocThumb(r.licenseBackPhotoFilePath, 'License Back')}
                         </div>
                     </div>
                 </div>

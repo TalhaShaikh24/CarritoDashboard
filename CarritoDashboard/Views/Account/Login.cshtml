@@ -249,15 +249,15 @@
 
         .otp-inputs-wrapper {
             display: flex;
-            gap: 12px;
+            gap: 8px;
             justify-content: center;
             margin: 20px 0;
         }
 
         .otp-input-digit {
-            width: 56px;
-            height: 56px;
-            font-size: 22px;
+            width: 46px;
+            height: 52px;
+            font-size: 20px;
             font-weight: 800;
             text-align: center;
             border: 2px solid #cbd5e1;
@@ -394,6 +394,8 @@
                         <input type="text" maxlength="1" class="otp-input-digit" id="otp2" inputmode="numeric" pattern="[0-9]*">
                         <input type="text" maxlength="1" class="otp-input-digit" id="otp3" inputmode="numeric" pattern="[0-9]*">
                         <input type="text" maxlength="1" class="otp-input-digit" id="otp4" inputmode="numeric" pattern="[0-9]*">
+                        <input type="text" maxlength="1" class="otp-input-digit" id="otp5" inputmode="numeric" pattern="[0-9]*">
+                        <input type="text" maxlength="1" class="otp-input-digit" id="otp6" inputmode="numeric" pattern="[0-9]*">
                     </div>
 
                     <button type="submit" class="btn-submit" id="btnVerifyOtp">
@@ -438,12 +440,23 @@
             $('#eyeIcon').toggleClass('fa-eye fa-eye-slash');
         });
 
-        // OTP inputs auto-advance
-        $('.otp-input-digit').on('input', function (e) {
-            const val = $(this).val();
+        // OTP inputs auto-advance, paste & backspace
+        $('.otp-input-digit').on('input', function () {
+            const val = ($(this).val() || '').replace(/\D/g, '').slice(-1);
+            $(this).val(val);
             if (val.length === 1) {
                 $(this).next('.otp-input-digit').focus();
             }
+        });
+
+        $('.otp-input-digit').on('paste', function (e) {
+            const text = (e.originalEvent.clipboardData || window.clipboardData).getData('text') || '';
+            const digits = text.replace(/\D/g, '').slice(0, 6);
+            if (!digits) return;
+            e.preventDefault();
+            const $boxes = $('.otp-input-digit');
+            digits.split('').forEach((d, idx) => $boxes.eq(idx).val(d));
+            $boxes.eq(Math.min(digits.length, 5)).focus();
         });
 
         $('.otp-input-digit').on('keydown', function (e) {
@@ -482,7 +495,7 @@
                         // Switch to Step 2 (OTP)
                         $('#stepCredentials').removeClass('active');
                         $('#stepOtp').addClass('active');
-                        $('#stepSubtitle').text('Enter the 4-digit code sent to your registered phone');
+                        $('#stepSubtitle').text('Enter the 6-digit code sent to your registered phone');
                         
                         const maskedPhone = activeUserPhone ? activeUserPhone.replace(/(\d{4})\d{4}(\d{3})/, '$1****$2') : 'phone';
                         $('#lblMaskedPhone').text(maskedPhone);
@@ -490,10 +503,9 @@
                         // If dev OTP provided
                         if (res.data.otp || res.data.Otp) {
                             const devOtp = String(res.data.otp || res.data.Otp);
-                            $('#otp1').val(devOtp[0]);
-                            $('#otp2').val(devOtp[1]);
-                            $('#otp3').val(devOtp[2]);
-                            $('#otp4').val(devOtp[3]);
+                            for (let i = 0; i < 6; i++) {
+                                $(`#otp${i + 1}`).val(devOtp[i] || '');
+                            }
                         }
 
                         $('#otp1').focus();
@@ -518,10 +530,10 @@
         // Step 2: Submit OTP
         $('#frmOtp').submit(function (e) {
             e.preventDefault();
-            const otp = $('#otp1').val() + $('#otp2').val() + $('#otp3').val() + $('#otp4').val();
+            const otp = $('.otp-input-digit').map(function () { return ($(this).val() || '').trim(); }).get().join('');
 
-            if (otp.length < 4) {
-                showNotification("Please enter all 4 digits of the OTP code.", "warning");
+            if (otp.length < 6) {
+                showNotification("Please enter all 6 digits of the OTP code.", "warning");
                 return;
             }
 
@@ -612,10 +624,9 @@
                     showNotification("A new OTP code has been sent.", "success");
                     if (res && res.data && res.data.otp) {
                         const devOtp = String(res.data.otp);
-                        $('#otp1').val(devOtp[0]);
-                        $('#otp2').val(devOtp[1]);
-                        $('#otp3').val(devOtp[2]);
-                        $('#otp4').val(devOtp[3]);
+                        for (let i = 0; i < 6; i++) {
+                            $(`#otp${i + 1}`).val(devOtp[i] || '');
+                        }
                     }
                 },
                 error: function () {

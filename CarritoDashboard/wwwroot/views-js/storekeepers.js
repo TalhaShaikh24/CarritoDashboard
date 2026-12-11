@@ -112,6 +112,16 @@ function initializeDataTable() {
                             attrs: { 'data-id': row.userId, 'data-storekeeperId': row.id }
                         },
                         {
+                            label: 'Update Commission %',
+                            icon: 'percent',
+                            className: 'js-storekeeper-commission',
+                            attrs: {
+                                'data-storekeeperId': row.id,
+                                'data-commission': row.platformCommissionPercentage ?? 0,
+                                'data-name': row.storeName || row.fullName || ''
+                            }
+                        },
+                        {
                             label: isActive ? 'Deactivate' : 'Activate',
                             icon: isActive ? 'user-x' : 'user-check',
                             className: 'js-storekeeper-toggle-active',
@@ -314,6 +324,58 @@ function updateStorekeeper(storekeeperId) {
     });
 }
 
+function openStorekeeperCommissionModal(storekeeperId, currentCommission, storeName) {
+    const safeVal = Number(currentCommission ?? 0);
+    const bodyHtml = `
+        <form id="frmStorekeeperCommission">
+            <div class="form-group">
+                <label for="skCommissionInput">Storekeeper Commission (%)</label>
+                <input type="number" id="skCommissionInput" class="form-control" value="${isNaN(safeVal) ? 0 : safeVal}" min="0" max="100" step="0.01" placeholder="e.g. 10" required>
+            </div>
+        </form>
+    `;
+
+    $.dynamicModal({
+        title: `Update Commission %${storeName ? ` - ${storeName}` : ''}`,
+        bodyHtml: bodyHtml,
+        buttons: [
+            { text: "Cancel", class: "btn-outline", action: "close" },
+            {
+                text: "Save Commission",
+                class: "btn-primary",
+                onClick: () => {
+                    const raw = $('#skCommissionInput').val();
+                    const pct = parseFloat(raw);
+                    if (raw === '' || isNaN(pct) || pct < 0 || pct > 100) {
+                        showNotification("Please enter a valid commission percentage between 0 and 100.", "error");
+                        return false;
+                    }
+
+                    const formData = new FormData();
+                    formData.append('PlatformCommissionPercentage', String(pct));
+
+                    ajaxRequest({
+                        url: `${baseApiUrl}/api/Storekeeper/${storekeeperId}/update`,
+                        method: 'PUT',
+                        data: formData,
+                        processData: false,
+                        contentType: false,
+                        showMessage: true,
+                        onSuccess: (response) => {
+                            if (response && (response.status === 200 || response.statusCode === 200)) {
+                                $.dynamicModal.close();
+                                delete storekeeperDetailsCache[storekeeperId];
+                                storekeepersTable.ajax.reload(null, false);
+                            }
+                        }
+                    });
+                    return false;
+                }
+            }
+        ]
+    });
+}
+
 function toggleStorekeeperActive(storekeeperId, nextIsActive) {
     const formData = new FormData();
     formData.append('IsActive', String(nextIsActive));
@@ -406,6 +468,10 @@ $(document).on('click', '.action-btn.view[data-type="storekeeper"], .js-storekee
                         <span style="color: #334155;">${esc(sk.address) || '-'}</span>
                     </div>
                     <div style="background: #ffffff; padding: 12px; border-radius: 8px; border: 1px solid #f1f5f9;">
+                        <span style="color: #64748b; display: block; font-size: 12px; margin-bottom: 2px;">Storekeeper Commission (%)</span>
+                        <strong style="color: #173E32;">${Number(sk.platformCommissionPercentage ?? 0)}%</strong>
+                    </div>
+                    <div style="background: #ffffff; padding: 12px; border-radius: 8px; border: 1px solid #f1f5f9;">
                         <span style="color: #64748b; display: block; font-size: 12px; margin-bottom: 2px;">Created Date</span>
                         <span style="color: #334155;">${dateFormatted}</span>
                     </div>
@@ -435,6 +501,13 @@ $(document).on('click', '.action-btn.view[data-type="storekeeper"], .js-storekee
 $(document).on('click', '.action-btn.edit[data-type="storekeeper"], .js-storekeeper-edit', function () {
     debugger
     editStorekeeper($(this).data('storekeeperid'));
+});
+
+$(document).on('click', '.js-storekeeper-commission', function () {
+    const storekeeperId = $(this).data('storekeeperid');
+    const currentCommission = $(this).data('commission');
+    const storeName = $(this).data('name');
+    openStorekeeperCommissionModal(storekeeperId, currentCommission, storeName);
 });
 
 $(document).on('click', '.js-storekeeper-toggle-active', function () {
