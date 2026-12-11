@@ -503,19 +503,6 @@ $(document).on('click', '.action-btn.edit[data-type="storekeeper"], .js-storekee
     editStorekeeper($(this).data('storekeeperid'));
 });
 
-$(document).on('click', '.js-storekeeper-commission', function () {
-    const storekeeperId = $(this).data('storekeeperid');
-    const currentCommission = $(this).data('commission');
-    const storeName = $(this).data('name');
-    openStorekeeperCommissionModal(storekeeperId, currentCommission, storeName);
-});
-
-$(document).on('click', '.js-storekeeper-toggle-active', function () {
-    const storekeeperId = $(this).data('storekeeperid');
-    const nextIsActive = String($(this).data('active')) !== '1';
-    confirmStatusToggle('storekeeper', nextIsActive, () => toggleStorekeeperActive(storekeeperId, nextIsActive));
-});
-
 // Auto-format CNIC input (12345-1234567-1)
 $(document).on('input', '#skNIC, #editSkNIC', function () {
     let val = $(this).val().replace(/\D/g, '').substring(0, 13);
