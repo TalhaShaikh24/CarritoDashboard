@@ -1037,10 +1037,24 @@ body:not(.role-storekeeper) [data-storekeeper-only="true"] {
     display: none !important;
 }
 
-/* Hide Storekeeper filter dropdown immediately for Storekeepers to prevent page-load jerk */
-body.role-storekeeper #filterStorekeeper,
-body.role-storekeeper #filterStorekeeper + .custom-select-container,
-body.role-storekeeper #filterStorekeeper + .custom-select-wrapper {
+/* Hide Storekeeper filter dropdown by default; only show for Admin once initialized */
+#filterStorekeeper,
+#filterStorekeeper + .custom-select-container,
+#filterStorekeeper + .custom-select-wrapper {
+    display: none !important;
+}
+
+body.role-admin #filterStorekeeper + .custom-select-container,
+body.role-admin #filterStorekeeper + .custom-select-wrapper {
+    display: inline-block !important;
+}
+
+body.role-admin #filterStorekeeper.sk-filter-ready {
+    display: inline-block !important;
+}
+
+/* Hide store-only inventory action buttons (Add / Import) from Admin immediately */
+body:not(.role-storekeeper) .store-only-action {
     display: none !important;
 }
 

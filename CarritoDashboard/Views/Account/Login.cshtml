@@ -580,8 +580,8 @@
                         if (token) {
                             // Store JWT AccessToken (60m), RefreshToken (90d) & user details
                             const skp = authData.storekeeper || authData.Storekeeper || null;
-                            const skpId = skp ? (skp.id || skp.Id) : null;
-                            const skpStoreName = skp ? (skp.storeName || skp.StoreName) : null;
+                            const skpId = skp ? (skp.id || skp.Id) : (authData.storekeeperId || authData.StorekeeperId || null);
+                            const skpStoreName = skp ? (skp.storeName || skp.StoreName) : (authData.storeName || authData.StoreName || null);
 
                             AuthHelper.setAuthSession({
                                 token: token,

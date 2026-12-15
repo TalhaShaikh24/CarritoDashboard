@@ -1,14 +1,11 @@
 let inventoryTable;
 
 function getActiveStorekeeperId() {
-    if (AuthHelper.isStorekeeper()) {
+    if (AuthHelper.isStoreUser()) {
         return AuthHelper.getStorekeeperId();
     }
-    if (!AuthHelper.isStorekeeper()) {
-        $('#btnAddNewInventory, #btnImportInventory').hide()
-    }
     const val = $('#filterStorekeeper').val();
-    return val || AuthHelper.getStorekeeperId() || null;
+    return val || null;
 }
 
 let storekeepersCache = [];
@@ -23,17 +20,19 @@ let selectedFiles = {
 };
 
 $(document).ready(() => {
-    if (AuthHelper.isStorekeeper()) {
+    if (AuthHelper.isStoreUser()) {
         const storeName = AuthHelper.getStoreName();
         if (storeName) {
             $('.page-subtitle').text(`Managing inventory for ${storeName}`);
         }
+    } else {
+        $('#btnAddNewInventory, #btnImportInventory').hide();
     }
 
     // 1. Load Filter Options (Storekeepers/Brands/Categories) then Init Table
     Promise.all([fetchStorekeepers(), fetchCategories(), fetchBrands(), fetchUnits(), fetchTaxRates()]).then(() => {
         populateFilters();
-        if (AuthHelper.isStorekeeper()) {
+        if (AuthHelper.isStoreUser()) {
             initializeDataTable();
         } else {
             // Admin: the storekeeper filter is only populated now, so fetch the
@@ -83,6 +82,7 @@ $(document).ready(() => {
 
     // 3. Edit Button Listener
     $(document).on('click', '.action-btn.edit', function () {
+        if (!AuthHelper.isStoreUser()) return;
         editInventory($(this).data('id'));
     });
 });
@@ -245,14 +245,15 @@ function initializeDataTable() {
                 data: null,
                 orderable: false,
                 className: 'text-center',
-                visible: AuthHelper.isStorekeeper() ? true : false,
+                visible: AuthHelper.isStoreUser(),
                 render: function (data, type, row) {
+                    if (!AuthHelper.isStoreUser()) return '';
                     return `
                         <div class="action-btns">
                             <a href="/InventoryTransaction?inventoryItemId=${data.id}" class="action-btn" title="View Stock Transactions" style="display: inline-flex; align-items: center; justify-content: center; text-decoration: none;">
                                 <i style="width: 18px;" data-lucide="history"></i>
                             </a>
-                            <button class="action-btn edit" ${AuthHelper.isStorekeeper() ? '' : 'disabled'} data-id="${row.id}" title="Edit Item">
+                            <button class="action-btn edit" data-id="${row.id}" title="Edit Item">
                                 <i style="width: 18px;" data-lucide="square-pen"></i>
                             </button>
                         </div>
@@ -269,13 +270,8 @@ function initializeDataTable() {
 // --- Data Fetching Helpers ---
 
 function fetchStorekeepers() {
-    return new Promise(resolve => {
-        $.get(baseApiUrl + '/api/Storekeeper', { PageNumber: 1, PageSize: 100 }, (res) => {
-            if (res && res.status === 200 && res.data && res.data.items) {
-                storekeepersCache = res.data.items;
-            }
-            resolve();
-        }).fail(() => resolve());
+    return AuthHelper.fetchStorekeepers().then(items => {
+        storekeepersCache = items;
     });
 }
 
@@ -351,33 +347,11 @@ function fetchTaxRates() {
 }
 
 function populateFilters() {
-    const skSelect = $('#filterStorekeeper');
     const catSelect = $('#filterCategory');
     const brandSelect = $('#filterBrand');
     const unitSelect = $('#editInvUnit');
 
-    skSelect.empty();
-
-    if (AuthHelper.isStorekeeper()) {
-        const skId = getActiveStorekeeperId() || '';
-        const skName = AuthHelper.getStoreName() || 'My Store';
-        skSelect.append(new Option(skName, skId, true, true));
-        // Hide select container and show a store badge
-        skSelect.closest('.custom-select-container, select').hide();
-        
-    } else {
-        if (storekeepersCache.length === 0) {
-            skSelect.append(new Option('No Storekeepers Found', ''));
-        } else {
-            storekeepersCache.forEach((sk, idx) => {
-                const displayName = sk.storeName || sk.fullName || `Storekeeper #${sk.id}`;
-                const isFirst = idx === 0;
-                const opt = new Option(displayName, sk.id, isFirst, isFirst);
-                skSelect.append(opt);
-            });
-        }
-        $(skSelect).customSelect({ placeholder: 'Select Storekeeper', searchable: true, searchableThreshold: 0 });
-    }
+    AuthHelper.populateStorekeeperFilter('#filterStorekeeper', storekeepersCache);
 
     categoriesCache.forEach(c => catSelect.append(new Option(c.name, c.id)));
     brandsCache.forEach(b => brandSelect.append(new Option(b.name, b.id)));
@@ -412,6 +386,7 @@ function getOptionsHtml(items, selectedId) {
 
 // --- Edit Logic ---
 function editInventory(id) {
+    if (!AuthHelper.isStoreUser()) return;
     selectedFiles.editInventory = {}; // Reset file container
 
     // Fetch Details
@@ -489,6 +464,7 @@ function editInventory(id) {
 }
 
 function addNewInventory() {
+    if (!AuthHelper.isStoreUser()) return;
     const formData = new FormData();
     const files = selectedFiles.newInventory;
 
@@ -577,6 +553,7 @@ function addNewInventory() {
 }
 
 function updateInventory(id) {
+    if (!AuthHelper.isStoreUser()) return;
     const formData = new FormData();
     const files = selectedFiles.editInventory;
 
@@ -803,6 +780,7 @@ function finishQuickAdd(selectId, isCategory, item) {
 
 // Listener for "Add Inventory" button
 $('#btnAddNewInventory').click(function () {
+    if (!AuthHelper.isStoreUser()) return;
     selectedFiles.newInventory = {}; // Reset files
 
     // Generate Options from Cache
@@ -1096,6 +1074,7 @@ function escapeImportHtml(value) {
 }
 
 $('#btnImportInventory').click(function () {
+    if (!AuthHelper.isStoreUser()) return;
     importInvRows = [];
 
     const bodyHtml = `
@@ -1625,6 +1604,7 @@ $(document).on('click', '.import-inv-delete', function () {
 });
 
 function submitImportInventory() {
+    if (!AuthHelper.isStoreUser()) return;
     if (!importInvRows || importInvRows.length === 0) {
         showNotification('Please choose an Excel or CSV file first', 'error');
         return;

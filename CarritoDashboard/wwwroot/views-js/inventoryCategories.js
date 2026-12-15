@@ -1,14 +1,11 @@
 let categoriesTable;
 
 function getActiveStorekeeperId() {
-    if (AuthHelper.isStorekeeper()) {
+    if (AuthHelper.isStoreUser()) {
         return AuthHelper.getStorekeeperId();
     }
-    if (!AuthHelper.isStorekeeper()) {
-        $('#btnAddNewCategory').hide()
-    }
     const val = $('#filterStorekeeper').val();
-    return val || AuthHelper.getStorekeeperId() || null;
+    return val || null;
 }
 
 let storekeepersCache = [];
@@ -19,11 +16,13 @@ let selectedFiles = {
 };
 
 $(document).ready(() => {
-    if (AuthHelper.isStorekeeper()) {
+    if (AuthHelper.isStoreUser()) {
         const storeName = AuthHelper.getStoreName();
         if (storeName) {
             $('.page-subtitle').text(`Managing categories for ${storeName}`);
         }
+    } else {
+        $('#btnAddNewCategory').hide();
     }
 
     $('#categorySearch').on('input', function () {
@@ -55,41 +54,13 @@ $(document).ready(() => {
 });
 
 function fetchStorekeepers() {
-    return new Promise(resolve => {
-        $.get(baseApiUrl + '/api/Storekeeper', { PageNumber: 1, PageSize: 100 }, (res) => {
-            if (res && res.status === 200 && res.data && res.data.items) {
-                storekeepersCache = res.data.items;
-            }
-            resolve();
-        }).fail(() => resolve());
+    return AuthHelper.fetchStorekeepers().then(items => {
+        storekeepersCache = items;
     });
 }
 
 function populateStorekeeperFilter() {
-    const skSelect = $('#filterStorekeeper');
-
-    skSelect.empty();
-
-    if (AuthHelper.isStorekeeper()) {
-        const skId = getActiveStorekeeperId() || '';
-        const skName = AuthHelper.getStoreName() || 'My Store';
-        skSelect.append(new Option(skName, skId, true, true));
-        // Hide select container and show a store badge
-        skSelect.closest('.custom-select-container, select').hide();
-       
-    } else {
-        if (storekeepersCache.length === 0) {
-            skSelect.append(new Option('No Storekeepers Found', ''));
-        } else {
-            storekeepersCache.forEach((sk, idx) => {
-                const displayName = sk.storeName || sk.fullName || `Storekeeper #${sk.id}`;
-                const isFirst = idx === 0;
-                const opt = new Option(displayName, sk.id, isFirst, isFirst);
-                skSelect.append(opt);
-            });
-        }
-        $(skSelect).customSelect({ placeholder: 'Select Storekeeper', searchable: true, searchableThreshold: 0 });
-    }
+    AuthHelper.populateStorekeeperFilter('#filterStorekeeper', storekeepersCache);
 }
 
 function initializeDataTable() {
@@ -175,11 +146,12 @@ function initializeDataTable() {
                 data: null,
                 orderable: false,
                 className: 'text-center',
-                visible: AuthHelper.isStorekeeper() ? true : false,
+                visible: AuthHelper.isStoreUser(),
                 render: function (data, type, row) {
+                    if (!AuthHelper.isStoreUser()) return '';
                     return `
                         <div class="action-btns">
-                            <button class="action-btn edit" ${AuthHelper.isStorekeeper() ? '' : 'disabled'} data-id="${row.id}" data-name="${row.name}" data-photo="${row.photoFilePath || ''}">
+                            <button class="action-btn edit" data-id="${row.id}" data-name="${row.name}" data-photo="${row.photoFilePath || ''}">
                                 <i style="width: 18px;" data-lucide="square-pen"></i>
                             </button>
                         </div>
@@ -195,6 +167,7 @@ function initializeDataTable() {
 
 // --- ADD NEW CATEGORY ---
 $('#btnAddNewCategory').click(function () {
+    if (!AuthHelper.isStoreUser()) return;
     selectedFiles.newCategory = {};
 
     $.dynamicModal({
@@ -216,6 +189,7 @@ $('#btnAddNewCategory').click(function () {
 });
 
 function addNewCategory() {
+    if (!AuthHelper.isStoreUser()) return;
     const name = $('#icName').val().trim();
     const files = selectedFiles.newCategory;
 
@@ -259,6 +233,7 @@ function addNewCategory() {
 
 // --- EDIT CATEGORY ---
 $(document).on('click', '.action-btn.edit', function () {
+    if (!AuthHelper.isStoreUser()) return;
     const id = $(this).data('id');
     const name = $(this).data('name');
     const photoPath = $(this).data('photo');
@@ -300,6 +275,7 @@ $(document).on('click', '.action-btn.edit', function () {
 });
 
 function updateCategory(id) {
+    if (!AuthHelper.isStoreUser()) return;
     const name = $('#editIcName').val().trim();
     const files = selectedFiles.editCategory;
 

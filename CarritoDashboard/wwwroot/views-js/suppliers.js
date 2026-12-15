@@ -13,19 +13,21 @@ function escapeHtml(str) {
 }
 
 function getActiveStorekeeperId() {
-    if (AuthHelper.isStorekeeper()) {
+    if (AuthHelper.isStoreUser()) {
         return AuthHelper.getStorekeeperId();
     }
     const val = $('#filterStorekeeper').val();
-    return val || AuthHelper.getStorekeeperId() || null;
+    return val || null;
 }
 
 $(document).ready(() => {
-    if (AuthHelper.isStorekeeper()) {
+    if (AuthHelper.isStoreUser()) {
         const storeName = AuthHelper.getStoreName();
         if (storeName) {
             $('.page-subtitle').text(`Managing suppliers for ${storeName}`);
         }
+    } else {
+        $('#btnAddNewSupplier').hide();
     }
 
     $('#supplierSearch').on('input', function () {
@@ -59,41 +61,13 @@ $(document).ready(() => {
 });
 
 function fetchStorekeepers() {
-    return new Promise(resolve => {
-        $.get(baseApiUrl + '/api/Storekeeper', { PageNumber: 1, PageSize: 100 }, (res) => {
-            if (res && res.status === 200 && res.data && res.data.items) {
-                storekeepersCache = res.data.items;
-            }
-            resolve();
-        }).fail(() => resolve());
+    return AuthHelper.fetchStorekeepers().then(items => {
+        storekeepersCache = items;
     });
 }
 
 function populateStorekeeperFilter() {
-    const skSelect = $('#filterStorekeeper');
-    skSelect.empty();
-
-    if (AuthHelper.isStorekeeper()) {
-        const skId = getActiveStorekeeperId() || '';
-        const skName = AuthHelper.getStoreName() || 'My Store';
-        skSelect.append(new Option(skName, skId, true, true));
-        // Hide select container for storekeepers
-        skSelect.closest('.custom-select-container, select').hide();
-    } else {
-        if (storekeepersCache.length === 0) {
-            skSelect.append(new Option('No Storekeepers Found', ''));
-        } else {
-            storekeepersCache.forEach((sk, idx) => {
-                const displayName = sk.storeName || sk.fullName || `Storekeeper #${sk.id}`;
-                const isFirst = idx === 0;
-                const opt = new Option(displayName, sk.id, isFirst, isFirst);
-                skSelect.append(opt);
-            });
-        }
-        if (typeof $.fn.customSelect === 'function') {
-            $(skSelect).customSelect({ placeholder: 'Select Storekeeper', searchable: true, searchableThreshold: 0 });
-        }
-    }
+    AuthHelper.populateStorekeeperFilter('#filterStorekeeper', storekeepersCache);
 }
 
 function initializeDataTable() {
@@ -184,7 +158,9 @@ function initializeDataTable() {
                 data: null,
                 orderable: false,
                 className: 'text-center',
+                visible: AuthHelper.isStoreUser(),
                 render: function (data, type, row) {
+                    if (!AuthHelper.isStoreUser()) return '';
                     return `
                         <div class="action-btns">
                             <button type="button" class="action-btn edit" data-id="${row.id}" title="Edit Supplier">
@@ -207,6 +183,7 @@ function initializeDataTable() {
 // ADD NEW SUPPLIER
 // -----------------------------------------------------------------------------
 $('#btnAddNewSupplier').click(function () {
+    if (!AuthHelper.isStoreUser()) return;
     const storekeeperId = getActiveStorekeeperId();
     if (!storekeeperId) {
         showNotification("Please select or assign a storekeeper first.", "warning");
@@ -230,6 +207,7 @@ $('#btnAddNewSupplier').click(function () {
 });
 
 function addNewSupplier() {
+    if (!AuthHelper.isStoreUser()) return;
     const name = $('#supName').val().trim();
     const phone = $('#supPhone').val().trim();
     const email = $('#supEmail').val().trim();
@@ -278,6 +256,7 @@ function addNewSupplier() {
 // EDIT SUPPLIER
 // -----------------------------------------------------------------------------
 $(document).on('click', '#suppliersTable .action-btn.edit', function () {
+    if (!AuthHelper.isStoreUser()) return;
     const id = $(this).data('id');
     const sup = suppliersCache[id] || {};
 
@@ -319,6 +298,7 @@ $(document).on('click', '#suppliersTable .action-btn.edit', function () {
 });
 
 function updateSupplier(id) {
+    if (!AuthHelper.isStoreUser()) return;
     const name = $('#editSupName').val().trim();
     const phone = $('#editSupPhone').val().trim();
     const email = $('#editSupEmail').val().trim();

@@ -12,7 +12,7 @@
         </div>
 
         <div class="module-header-right">
-            <select class="form-control" id="filterStorekeeper" data-search="true" style="min-width: 170px;">
+            <select class="form-control" id="filterStorekeeper" data-search="true" style="min-width: 170px; display: none;">
                 <option value="">Loading Storekeepers...</option>
             </select>
 
@@ -24,12 +24,12 @@
                 <option value="All Brands">All Brands</option>
             </select>
 
-            <button id="btnImportInventory" class="btn-outline">
+            <button id="btnImportInventory" class="btn-outline store-only-action">
                 <i style="width: 18px;" data-lucide="upload"></i>
                 Import
             </button>
 
-            <button id="btnAddNewInventory" class="btn-primary">
+            <button id="btnAddNewInventory" class="btn-primary store-only-action">
                 <i style="width: 18px;" data-lucide="plus"></i>
                 Add Inventory
             </button>
