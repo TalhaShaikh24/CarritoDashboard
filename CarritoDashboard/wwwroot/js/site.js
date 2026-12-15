@@ -267,7 +267,15 @@ $(document).on('click', '.logout-btn, #sidebarLogoutBtn', function (e) {
 });
 
 function executeLogout() {
+    if (typeof AuthHelper !== 'undefined' && typeof AuthHelper.logout === 'function') {
+        AuthHelper.logout();
+        return;
+    }
+
     localStorage.removeItem('jwtToken');
+    localStorage.removeItem('refreshToken');
+    localStorage.removeItem('accessTokenExpiresAt');
+    localStorage.removeItem('refreshTokenExpiresAt');
     localStorage.removeItem('currentUser');
     sessionStorage.clear();
     if (typeof showNotification === 'function') {

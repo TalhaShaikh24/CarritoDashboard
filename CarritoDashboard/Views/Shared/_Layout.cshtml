@@ -10,10 +10,14 @@
     <title>@(ViewBag.PageTitle ?? ViewData["Title"]) - Carrito</title>
     
     <script>
-        // Authentication Guard: Redirect to Login if no JWT token
+        window.baseApiUrl = "@Configuration["BaseApiUrl"]";
+    </script>
+    <script src="~/js/auth-helper.js" asp-append-version="true"></script>
+    <script>
+        // Authentication Guard: Redirect to Login if neither access token nor valid refresh token exists
         (function() {
-            var token = localStorage.getItem('jwtToken');
-            if (!token) {
+            if (!AuthHelper.hasValidSession()) {
+                AuthHelper.clearAuthSession();
                 window.location.replace('/Account/Login');
             }
         })();
@@ -222,11 +226,6 @@
         </div>
     </div>
    
-    <script>
-        window.baseApiUrl = "@Configuration["BaseApiUrl"]";
-    </script>
-
-
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="~/js/lucide.js"></script>
     <script>
@@ -235,11 +234,10 @@
             document.write('<script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.js"><\/script>');
         }
     </script>
-    <script src="~/js/auth-helper.js" asp-append-version="true"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script src="~/js/confirmationpopup.js"></script>
     <script src="~/js/error-popup.js"></script>
-    <script src="~/js/globalajax.js"></script>
+    <script src="~/js/globalAjax.js" asp-append-version="true"></script>
     <script src="~/plugins/dynamicslidingmodal/dynamicslidingmodal.js"></script>
     <script src="~/plugins/customdatepicker/date-picker.js" asp-append-version="true"></script>
     <script src="~/plugins/customselect/customselect.js"></script>

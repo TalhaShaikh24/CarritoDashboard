@@ -327,11 +327,17 @@
     </style>
 
     <script>
-        // If already logged in, redirect straight to dashboard
+        window.baseApiUrl = "@Configuration["BaseApiUrl"]";
+    </script>
+    <script src="~/js/auth-helper.js" asp-append-version="true"></script>
+    <script>
+        // If access token is still valid, redirect straight to dashboard;
+        // otherwise if a valid refresh token exists, we will silently refresh after jQuery loads.
         (function() {
-            var token = localStorage.getItem('jwtToken');
-            if (token) {
+            if (!AuthHelper.isAccessTokenExpired(60000)) {
                 window.location.replace('/Home/Index');
+            } else if (!AuthHelper.canRefresh()) {
+                AuthHelper.clearAuthSession();
             }
         })();
     </script>
@@ -424,13 +430,26 @@
     <div id="notificationContainer" class="notification-container"></div>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/js/site.js"></script>
-    <script src="~/js/globalajax.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/globalAjax.js" asp-append-version="true"></script>
 
     <script>
-        const baseApiUrl = "@Configuration["BaseApiUrl"]";
+        const baseApiUrl = window.baseApiUrl;
         let activeUserId = null;
         let activeUserPhone = null;
+
+        // If access token expired but a valid 90-day refresh token is present, silently restore session
+        $(document).ready(function () {
+            if (AuthHelper.isAccessTokenExpired(60000) && AuthHelper.canRefresh()) {
+                AuthHelper.refreshAccessToken()
+                    .then(function () {
+                        window.location.replace('/Home/Index');
+                    })
+                    .catch(function () {
+                        AuthHelper.clearAuthSession();
+                    });
+            }
+        });
 
         // Password visibility toggle
         $('#btnTogglePassword').click(function () {
@@ -484,6 +503,9 @@
                 url: `${baseApiUrl}/api/Auth/login`,
                 method: 'POST',
                 contentType: 'application/json',
+                headers: {
+                    'X-DeviceId': AuthHelper.getDeviceId()
+                },
                 data: JSON.stringify({ username, password, userType }),
                 success: function (res) {
                     $btn.prop('disabled', false).html('<span>Sign In</span> <i class="fa-solid fa-arrow-right"></i>');
@@ -541,11 +563,7 @@
             $btn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin"></i> Validating code...');
 
             // Get or create persistent device ID
-            let deviceId = localStorage.getItem('deviceId');
-            if (!deviceId) {
-                deviceId = 'web-' + Math.random().toString(36).substring(2, 12);
-                localStorage.setItem('deviceId', deviceId);
-            }
+            const deviceId = AuthHelper.getDeviceId();
 
             $.ajax({
                 url: `${baseApiUrl}/api/Auth/validateOTP?userId=${activeUserId}&otp=${otp}`,
@@ -557,23 +575,27 @@
                     if (res && res.status === 200 && res.data) {
                         const authData = res.data;
                         const token = authData.token || authData.Token;
+                        const refreshToken = authData.refreshToken || authData.RefreshToken;
 
                         if (token) {
-                            // Store JWT Token & user details
-                            localStorage.setItem('jwtToken', token);
+                            // Store JWT AccessToken (60m), RefreshToken (90d) & user details
                             const skp = authData.storekeeper || authData.Storekeeper || null;
                             const skpId = skp ? (skp.id || skp.Id) : null;
                             const skpStoreName = skp ? (skp.storeName || skp.StoreName) : null;
 
-                            localStorage.setItem('currentUser', JSON.stringify({
-                                userId: authData.userId || authData.UserId,
-                                username: authData.username || authData.Username,
-                                fullName: authData.fullName || authData.FullName,
-                                roleId: authData.roleId || authData.RoleId,
-                                roleName: authData.roleName || authData.RoleName,
-                                storekeeperId: skpId,
-                                storeName: skpStoreName
-                            }));
+                            AuthHelper.setAuthSession({
+                                token: token,
+                                refreshToken: refreshToken,
+                                user: {
+                                    userId: authData.userId || authData.UserId,
+                                    username: authData.username || authData.Username,
+                                    fullName: authData.fullName || authData.FullName,
+                                    roleId: authData.roleId || authData.RoleId,
+                                    roleName: authData.roleName || authData.RoleName,
+                                    storekeeperId: skpId,
+                                    storeName: skpStoreName
+                                }
+                            });
 
                             showNotification(`Welcome, ${authData.fullName || 'User'}! Redirecting to Dashboard...`, "success");
                             
@@ -617,8 +639,11 @@
             $link.text('Sending...');
 
             $.ajax({
-                url: `${baseApiUrl}/api/Auth/resendOTP?userId=${activeUserId}&phone=${encodeURIComponent(activeUserPhone)}`,
+                url: `${baseApiUrl}/api/Auth/sendOTP?userId=${activeUserId}&phone=${encodeURIComponent(activeUserPhone || '')}`,
                 method: 'POST',
+                headers: {
+                    'X-DeviceId': AuthHelper.getDeviceId()
+                },
                 success: function (res) {
                     $link.html('<i class="fa-solid fa-rotate-right"></i> Resend Code');
                     showNotification("A new OTP code has been sent.", "success");
