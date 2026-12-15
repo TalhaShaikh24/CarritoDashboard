@@ -270,10 +270,24 @@ const AuthHelper = (function () {
         }
     }
 
+    function getNormalizedRoleName() {
+        const u = getCurrentUser();
+        if (!u || !u.roleName) return '';
+        return String(u.roleName).replace(/[\s_-]+/g, '').toLowerCase();
+    }
+
     function isStorekeeper() {
         const u = getCurrentUser();
         if (!u) return false;
-        return Number(u.roleId) === STOREKEEPER_ROLE_ID;
+        return Number(u.roleId) === STOREKEEPER_ROLE_ID || getNormalizedRoleName() === 'storekeeper';
+    }
+
+    function isStoreManager() {
+        return getNormalizedRoleName() === 'storemanager';
+    }
+
+    function isStoreUser() {
+        return isStorekeeper() || isStoreManager();
     }
 
     function getStorekeeperId() {
@@ -294,7 +308,7 @@ const AuthHelper = (function () {
     // Resolves storekeeperId and storeName from API if missing from localStorage
     function ensureStorekeeperDetails(onReady) {
         const u = getCurrentUser();
-        if (!u || !isStorekeeper()) return;
+        if (!u || !isStoreUser()) return;
 
         if (u.storekeeperId) {
             if (typeof onReady === 'function') onReady(u);
@@ -323,7 +337,61 @@ const AuthHelper = (function () {
         }
     }
 
-    // Enforces sidebar menu visibility and route access for Storekeepers
+    // Fetch storekeepers only for Admin; store users never need the storekeeper filter list
+    function fetchStorekeepers() {
+        if (isStoreUser() || !window.baseApiUrl || typeof $ === 'undefined') {
+            return Promise.resolve([]);
+        }
+        return new Promise(resolve => {
+            $.get(`${getBaseApiUrl()}/api/Storekeeper`, { PageNumber: 1, PageSize: 100 }, function (res) {
+                if (res && res.status === 200 && res.data && res.data.items) {
+                    resolve(res.data.items);
+                } else {
+                    resolve([]);
+                }
+            }).fail(() => resolve([]));
+        });
+    }
+
+    // Populate #filterStorekeeper for Admin only; keep completely hidden for Storekeeper/StoreManager
+    function populateStorekeeperFilter(selectSelector, storekeepers) {
+        const skSelect = $(selectSelector || '#filterStorekeeper');
+        if (!skSelect.length) return;
+
+        skSelect.empty();
+
+        if (isStoreUser()) {
+            const skId = getStorekeeperId() || '';
+            const skName = getStoreName() || 'My Store';
+            skSelect.append(new Option(skName, skId, true, true));
+            skSelect.hide();
+            skSelect.next('.custom-select-wrapper, .custom-select-container').hide();
+            return;
+        }
+
+        const list = Array.isArray(storekeepers) ? storekeepers : [];
+        if (list.length === 0) {
+            skSelect.append(new Option('No Storekeepers Found', ''));
+        } else {
+            list.forEach((sk, idx) => {
+                const displayName = sk.storeName || sk.fullName || `Storekeeper #${sk.id}`;
+                const isFirst = idx === 0;
+                skSelect.append(new Option(displayName, sk.id, isFirst, isFirst));
+            });
+        }
+
+        if (typeof $.fn.customSelect === 'function') {
+            if (!skSelect.data('customSelect')) {
+                skSelect.customSelect({ placeholder: 'Select Storekeeper', searchable: true, searchableThreshold: 0 });
+            } else {
+                skSelect.customSelect('refresh');
+            }
+        } else {
+            skSelect.addClass('sk-filter-ready');
+        }
+    }
+
+    // Enforces sidebar menu visibility and route access for Storekeepers and Store Managers
     function enforceAccessRestrictions() {
         const u = getCurrentUser();
         if (!u) return;
@@ -337,15 +405,15 @@ const AuthHelper = (function () {
             $('#headerUserRole').text(u.roleName);
         }
 
-        if (isStorekeeper()) {
-            $('body').addClass('role-storekeeper');
+        if (isStoreUser()) {
+            $('body').removeClass('role-admin').addClass('role-storekeeper');
 
             if (u.storeName) {
                 $('#headerStoreBadge').show();
                 $('#headerStoreName').text(u.storeName);
             }
 
-            // Route Guard: Allowed pages for Storekeepers
+            // Route Guard: Allowed pages for Storekeepers & Store Managers
             const path = window.location.pathname.toLowerCase().replace(/\/$/, '') || '/';
             const allowedPaths = [
                 '', '/', '/home', '/home/index',
@@ -370,6 +438,7 @@ const AuthHelper = (function () {
 
             ensureStorekeeperDetails();
         } else {
+            $('body').removeClass('role-storekeeper').addClass('role-admin');
             const path = window.location.pathname.toLowerCase().replace(/\/$/, '') || '/';
             const storekeeperOnlyPaths = [
                 '/pos', '/pos/index',
@@ -415,10 +484,14 @@ const AuthHelper = (function () {
         getCurrentUser,
         setCurrentUser,
         isStorekeeper,
+        isStoreManager,
+        isStoreUser,
         getStorekeeperId,
         getStoreName,
         getUserId,
         ensureStorekeeperDetails,
+        fetchStorekeepers,
+        populateStorekeeperFilter,
         enforceAccessRestrictions
     };
 })();
@@ -426,5 +499,7 @@ const AuthHelper = (function () {
 // Attach globally
 window.AuthHelper = AuthHelper;
 window.isStorekeeper = AuthHelper.isStorekeeper;
+window.isStoreManager = AuthHelper.isStoreManager;
+window.isStoreUser = AuthHelper.isStoreUser;
 window.getStorekeeperId = AuthHelper.getStorekeeperId;
 window.getStoreName = AuthHelper.getStoreName;

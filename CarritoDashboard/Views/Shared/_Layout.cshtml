@@ -47,10 +47,8 @@
 <body>
     <script>
         try {
-            var cu = JSON.parse(localStorage.getItem('currentUser') || 'null');
-            if (cu && Number(cu.roleId) === 2) {
-                document.body.classList.add('role-storekeeper');
-            }
+            var isStoreUser = typeof AuthHelper !== 'undefined' && AuthHelper.isStoreUser();
+            document.body.classList.add(isStoreUser ? 'role-storekeeper' : 'role-admin');
         } catch (e) { }
     </script>
     <div class="app-container">
