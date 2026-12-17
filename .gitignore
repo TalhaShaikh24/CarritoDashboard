@@ -481,3 +481,4 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 config.bat
+CarritoDashboard/wwwroot/lib/bootstrap/public/fonts/fa-solid-700.ttf
